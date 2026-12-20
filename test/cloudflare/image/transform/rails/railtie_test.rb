@@ -16,7 +16,12 @@ class RailtieTest < Minitest::Test
       config.logger = Logger.new(nil)
     end
 
-    Rails.application.initialize!
+    # Only the initializers under test run, so old Rails versions do not need to build a full app.
+    names = [:load_config_initializers, 'cloudflare.image.transform.rails.enabled']
+    Rails.application.initializers.tsort_each do |initializer|
+      initializer.run(Rails.application) if names.include?(initializer.name)
+    end
+
     puts Cloudflare::Image::Transform.url('/photo.jpg', width: 400)
   RUBY
 
@@ -37,7 +42,7 @@ class RailtieTest < Minitest::Test
 
   private
 
-  # A Rails application can only boot once per process, so each environment boots in its own.
+  # Rails can only load an application once per process, so each environment runs in its own.
   def boot(environment, initializer = nil)
     Dir.mktmpdir do |root|
       if initializer

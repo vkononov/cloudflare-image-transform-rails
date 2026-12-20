@@ -18,4 +18,6 @@ end
 
 group :test do
   gem 'minitest'
+
+  gem 'bigdecimal' if RUBY_VERSION >= '3.4.0'
 end
