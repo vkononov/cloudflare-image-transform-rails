@@ -20,7 +20,7 @@ module Cloudflare
 
           def add_srcset(attributes, source, widths, preset, transformation)
             attributes[:srcset] = Transform.srcset(source, widths: widths, preset: preset, **transformation)
-            return if attributes[:sizes]
+            return if attributes[:srcset].nil? || attributes[:sizes]
 
             ::Rails.logger&.warn("cloudflare_image_tag: add `sizes` when you pass `widths` (#{source}). Without it " \
                                  'the browser assumes the image fills the screen and may load a larger file.')

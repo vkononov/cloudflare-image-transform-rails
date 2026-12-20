@@ -62,6 +62,14 @@ class HelpersTest < ActionView::TestCase
     assert_nil attribute(html, 'srcset')
   end
 
+  def test_does_not_warn_about_sizes_when_no_srcset_is_produced
+    Cloudflare::Image::Transform.configuration.enabled = false
+
+    cloudflare_image_tag('/uploads/photo.jpg', widths: [320, 640], alt: '')
+
+    assert_empty @log.string
+  end
+
   def test_rejects_an_untrusted_remote_source
     assert_raises(Cloudflare::Image::Transform::OriginNotAllowedError) do
       cloudflare_image_tag('https://evil.example.net/photo.jpg', width: 400, alt: '')
