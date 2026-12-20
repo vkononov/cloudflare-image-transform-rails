@@ -62,12 +62,12 @@ class HelpersTest < ActionView::TestCase
     assert_nil attribute(html, 'srcset')
   end
 
-  def test_does_not_warn_about_sizes_when_no_srcset_is_produced
+  def test_warns_about_missing_sizes_even_when_transformations_are_disabled
     Cloudflare::Image::Transform.configuration.enabled = false
 
     cloudflare_image_tag('/uploads/photo.jpg', widths: [320, 640], alt: '')
 
-    assert_empty @log.string
+    assert_includes @log.string, 'add `sizes`'
   end
 
   def test_rejects_an_untrusted_remote_source
