@@ -12,7 +12,7 @@ Cloudflare Image Transformations for Ruby on Rails. One view helper builds the `
 Supports **Rails 5.0 → latest** and **Ruby 2.6 → latest**, with the full Rails/Ruby matrix tested daily in CI.
 
 > [!TIP]
-> **Not using Rails?** This gem is for Rails apps only. [cloudflare-image-transform](https://github.com/vkononov/cloudflare-image-transform) works in any Ruby app and needs no framework. Rails apps get it automatically as a dependency, and can call it directly for plain URLs outside views.
+> **Not using Rails?** Use [cloudflare-image-transform](https://github.com/vkononov/cloudflare-image-transform) directly. It works in any Ruby app and is the gem this one is built on.
 
 ## Features
 
