@@ -7,6 +7,7 @@ class RailtieTest < Minitest::Test
   BOOT = <<~RUBY.freeze
     require 'logger'
     require 'rails'
+    require 'action_view'
     require 'cloudflare/image/transform/rails'
 
     class TestApp < Rails::Application
@@ -17,27 +18,33 @@ class RailtieTest < Minitest::Test
     end
 
     # Only the initializers under test run, so old Rails versions do not need to build a full app.
-    names = [:load_config_initializers, 'cloudflare.image.transform.rails.enabled']
+    names = [:load_config_initializers, 'cloudflare.image.transform.rails.enabled',
+             'cloudflare.image.transform.rails.helpers']
     Rails.application.initializers.tsort_each do |initializer|
       initializer.run(Rails.application) if names.include?(initializer.name)
     end
 
     puts Cloudflare::Image::Transform.url('/photo.jpg', width: 400)
+    puts ActionView::Base.method_defined?(:cloudflare_image_tag)
   RUBY
 
   def test_images_keep_their_original_path_in_development_and_test
-    assert_equal '/photo.jpg', boot('development')
-    assert_equal '/photo.jpg', boot('test')
+    assert_equal '/photo.jpg', boot('development').first
+    assert_equal '/photo.jpg', boot('test').first
   end
 
   def test_images_are_transformed_in_other_environments
-    assert_equal '/cdn-cgi/image/width=400/photo.jpg', boot('production')
+    assert_equal '/cdn-cgi/image/width=400/photo.jpg', boot('production').first
+  end
+
+  def test_views_can_use_the_image_tag_helper
+    assert_equal 'true', boot('production').last
   end
 
   def test_an_initializer_can_override_the_default
     override = 'Cloudflare::Image::Transform.configure { |config| config.enabled = true }'
 
-    assert_equal '/cdn-cgi/image/width=400/photo.jpg', boot('development', override)
+    assert_equal '/cdn-cgi/image/width=400/photo.jpg', boot('development', override).first
   end
 
   private
@@ -51,10 +58,10 @@ class RailtieTest < Minitest::Test
       end
 
       lib = File.expand_path('../../../../../lib', __dir__)
-      output, status = Open3.capture2e({'RAILS_ENV' => environment}, RbConfig.ruby, '-I', lib, '-e', BOOT, root)
+      output, errors, status = Open3.capture3({'RAILS_ENV' => environment}, RbConfig.ruby, '-I', lib, '-e', BOOT, root)
 
-      assert_predicate status, :success?, output
-      output.lines.last.strip
+      assert_predicate status, :success?, errors
+      output.lines.map(&:strip)
     end
   end
 end

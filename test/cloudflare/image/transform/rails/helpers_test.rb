@@ -1,0 +1,84 @@
+require 'test_helper'
+require 'action_view/test_case'
+
+class HelpersTest < ActionView::TestCase
+  include Cloudflare::Image::Transform::Rails::Helpers
+
+  setup do
+    @log = StringIO.new
+    @logger = ::Rails.logger
+    ::Rails.logger = Logger.new(@log)
+    Cloudflare::Image::Transform.configure do |config|
+      config.enabled = true
+      config.presets = {card: {width: 640, height: 360, fit: :cover}}
+    end
+  end
+
+  teardown do
+    ::Rails.logger = @logger
+    Cloudflare::Image::Transform.configuration = nil
+  end
+
+  def test_sends_transformation_options_to_cloudflare_and_keeps_the_rest_as_html_attributes
+    html = cloudflare_image_tag('/uploads/photo.jpg', width: 400, fit: :cover, alt: 'Photo', class: 'hero')
+
+    assert_equal '/cdn-cgi/image/fit=cover,width=400/uploads/photo.jpg', attribute(html, 'src')
+    assert_equal '400', attribute(html, 'width')
+    assert_equal 'Photo', attribute(html, 'alt')
+    assert_equal 'hero', attribute(html, 'class')
+    assert_nil attribute(html, 'fit')
+  end
+
+  def test_builds_a_srcset_from_widths
+    html = cloudflare_image_tag('/uploads/photo.jpg', widths: [320, 640], width: 640, sizes: '100vw', alt: '')
+
+    assert_equal '/cdn-cgi/image/width=640/uploads/photo.jpg', attribute(html, 'src')
+    assert_equal '/cdn-cgi/image/width=320/uploads/photo.jpg 320w, /cdn-cgi/image/width=640/uploads/photo.jpg 640w',
+                 attribute(html, 'srcset')
+    assert_equal '100vw', attribute(html, 'sizes')
+    assert_empty @log.string
+  end
+
+  def test_warns_when_widths_are_given_without_sizes
+    html = cloudflare_image_tag('/uploads/photo.jpg', widths: [320, 640], alt: '')
+
+    assert attribute(html, 'srcset')
+    assert_includes @log.string, 'add `sizes`'
+  end
+
+  def test_uses_a_preset_for_the_url_and_every_srcset_candidate
+    html = cloudflare_image_tag('/uploads/photo.jpg', preset: :card, widths: [320, 640], sizes: '100vw', alt: '')
+
+    assert_equal '/cdn-cgi/image/fit=cover,height=360,width=640/uploads/photo.jpg', attribute(html, 'src')
+    assert_includes attribute(html, 'srcset'), '/cdn-cgi/image/fit=cover,height=180,width=320/uploads/photo.jpg 320w'
+  end
+
+  def test_keeps_the_original_image_when_transformations_are_disabled
+    Cloudflare::Image::Transform.configuration.enabled = false
+
+    html = cloudflare_image_tag('/uploads/photo.jpg', widths: [320, 640], width: 640, sizes: '100vw', alt: '')
+
+    assert_equal '/uploads/photo.jpg', attribute(html, 'src')
+    assert_nil attribute(html, 'srcset')
+  end
+
+  def test_does_not_warn_about_sizes_when_no_srcset_is_produced
+    Cloudflare::Image::Transform.configuration.enabled = false
+
+    cloudflare_image_tag('/uploads/photo.jpg', widths: [320, 640], alt: '')
+
+    assert_empty @log.string
+  end
+
+  def test_rejects_an_untrusted_remote_source
+    assert_raises(Cloudflare::Image::Transform::OriginNotAllowedError) do
+      cloudflare_image_tag('https://evil.example.net/photo.jpg', width: 400, alt: '')
+    end
+  end
+
+  private
+
+  def attribute(html, name)
+    html[/ #{name}="([^"]*)"/, 1]
+  end
+end
