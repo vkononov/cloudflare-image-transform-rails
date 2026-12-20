@@ -14,7 +14,7 @@ Supports **Rails 5.0 → latest** and **Ruby 2.6 → latest**, with the full Rai
 ## Features
 
 * **One-line integration**: `<%= cloudflare_image_tag '/uploads/photo.jpg', width: 400 %>` in views, with no other wiring.
-* **Responsive images**: `widths` builds a `srcset`, and a warning in the Rails log reminds you to add `sizes`.
+* **Responsive images**: `widths` builds a `srcset`, and a warning in the Rails log reminds you to add `sizes` when transformations are enabled.
 * **Safe in development**: Transformations are off in development and test, so images keep loading from your own server.
 * **Validated and safe by default**: Options are checked, and remote images are refused unless their host is trusted.
 * **Lightweight**: No JavaScript, no assets, and no network requests. Cloudflare does the image work.
@@ -70,7 +70,7 @@ The source is a root-relative path or an HTTPS URL, not an asset pipeline name s
 
 ## Responsive Images
 
-Pass `widths` to get a `srcset`, and always pass `sizes` with it. Without `sizes`, the browser assumes the image fills the screen and picks a larger file than needed. The helper writes a warning to the Rails log when `sizes` is missing.
+Pass `widths` to get a `srcset`, and always pass `sizes` with it. Without `sizes`, the browser assumes the image fills the screen and picks a larger file than needed. When transformations are enabled, the helper writes a warning to the Rails log if `sizes` is missing. In development and test there is no `srcset`, so there is no warning either.
 
 ```erb
 <%= cloudflare_image_tag '/uploads/photo.jpg', widths: [320, 640, 960, 1280], width: 640,
