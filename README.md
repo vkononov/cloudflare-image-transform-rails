@@ -46,13 +46,10 @@ Supports **Rails 5.0 → latest** and **Ruby 2.6 → latest**, with the full Rai
 gem 'cloudflare-image-transform-rails'
 ```
 
+Run bundle and the installer, which creates `config/initializers/cloudflare_image_transform.rb`:
+
 ```bash
 bundle install
-```
-
-Optionally, create an initializer with every setting, ready to uncomment:
-
-```bash
 bin/rails generate cloudflare_image_transform:install
 ```
 
@@ -94,7 +91,7 @@ See the [base gem](https://github.com/vkononov/cloudflare-image-transform#respon
 
 ## Configuration
 
-Every setting is optional. Set them in `config/initializers/cloudflare_image_transform.rb`, which the install command creates:
+Set the settings in `config/initializers/cloudflare_image_transform.rb`, which the installer creates:
 
 ```ruby
 Cloudflare::Image::Transform.configure do |config|
