@@ -1,4 +1,5 @@
 require 'rails/railtie'
+require_relative 'helpers'
 
 module Cloudflare
   module Image
@@ -10,6 +11,12 @@ module Cloudflare
           initializer 'cloudflare.image.transform.rails.enabled', before: :load_config_initializers do
             local = ::Rails.env.development? || ::Rails.env.test?
             Cloudflare::Image::Transform.configuration.enabled = !local
+          end
+
+          initializer 'cloudflare.image.transform.rails.helpers' do
+            ActiveSupport.on_load(:action_view) do
+              include Cloudflare::Image::Transform::Rails::Helpers
+            end
           end
         end
       end

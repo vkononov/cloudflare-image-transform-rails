@@ -19,5 +19,6 @@ end
 group :test do
   gem 'minitest'
 
+  gem 'benchmark' if RUBY_VERSION >= '3.5.0'
   gem 'bigdecimal' if RUBY_VERSION >= '3.4.0'
 end
