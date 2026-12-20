@@ -28,8 +28,8 @@ class GeneratedAppTest < Minitest::Test
     def build_app
       app = Dir.mktmpdir('cf_image_transform')
       Minitest.after_run { FileUtils.remove_entry(app) }
+      execute app, *rails_new
       Bundler.with_unbundled_env do
-        execute app, *rails_new
         gem = "gem 'cloudflare-image-transform-rails', path: '#{GEM_ROOT}'\n"
         File.write(File.join(app, 'Gemfile'), gem, mode: 'a')
         execute app, 'bundle', 'install', '--quiet'
@@ -49,10 +49,7 @@ class GeneratedAppTest < Minitest::Test
     private
 
     def rails_new
-      rails = Gem.bin_path('railties', 'rails')
-      # Rails pins `erb ~> 4`, so hold erb below 6 on newer Ruby versions.
-      script = "begin; gem 'erb', '< 6'; rescue Gem::LoadError; end; load #{rails.dump}"
-      ['ruby', '-e', script, '--', 'new', '.', '--quiet', '--skip-bundle', '--skip-git', '--skip-docker',
+      ['ruby', Gem.bin_path('railties', 'rails'), 'new', '.', '--quiet', '--skip-bundle', '--skip-git', '--skip-docker',
        '--skip-keeps', '--skip-action-mailer', '--skip-action-mailbox', '--skip-action-text', '--skip-active-record',
        '--skip-active-job', '--skip-active-storage', '--skip-action-cable', '--skip-jbuilder', '--skip-bootsnap',
        '--skip-dev-gems', '--skip-thruster', '--skip-rubocop', '--skip-brakeman', '--skip-ci', '--skip-kamal',
