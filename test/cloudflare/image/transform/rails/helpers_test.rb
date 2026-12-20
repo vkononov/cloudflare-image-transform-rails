@@ -76,6 +76,18 @@ class HelpersTest < ActionView::TestCase
     end
   end
 
+  def test_rejects_an_invalid_transformation_option
+    assert_raises(Cloudflare::Image::Transform::InvalidOptionError) do
+      cloudflare_image_tag('/uploads/photo.jpg', width: 400, fit: :stretch, alt: '')
+    end
+  end
+
+  def test_builds_the_tag_without_a_rails_logger
+    ::Rails.logger = nil
+
+    assert attribute(cloudflare_image_tag('/uploads/photo.jpg', widths: [320], alt: ''), 'srcset')
+  end
+
   private
 
   def attribute(html, name)
