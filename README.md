@@ -40,15 +40,25 @@ Supports **Rails 5.0 → latest** and **Ruby 2.6 → latest**, with the full Rai
 
 ### Installation
 
-[Enable transformations](https://developers.cloudflare.com/images/optimization/transformations/url/) for the Cloudflare zone that serves your images, then add the gem to your Gemfile:
+* [Enable transformations](https://developers.cloudflare.com/images/optimization/transformations/url/) for the Cloudflare zone that serves your images.
 
-```ruby
-gem 'cloudflare-image-transform-rails'
-```
+* Add the gem to your Gemfile and bundle:
 
-```bash
-bundle install
-```
+  ```ruby
+  gem 'cloudflare-image-transform-rails'
+  ```
+
+* Run the following command to install the gem:
+
+  ```bash
+  bundle install
+  ```
+
+* Generate the default initializer:
+
+  ```bash
+  bin/rails generate cloudflare_image_transform:install
+  ```
 
 ### Usage
 
@@ -88,7 +98,7 @@ See the [base gem](https://github.com/vkononov/cloudflare-image-transform#respon
 
 ## Configuration
 
-Every setting is optional. Set them in `config/initializers/cloudflare_image_transform.rb`:
+Set the settings in `config/initializers/cloudflare_image_transform.rb`, which the installer creates:
 
 ```ruby
 Cloudflare::Image::Transform.configure do |config|
