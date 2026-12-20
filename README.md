@@ -50,6 +50,12 @@ gem 'cloudflare-image-transform-rails'
 bundle install
 ```
 
+Optionally, create an initializer with every setting, ready to uncomment:
+
+```bash
+bin/rails generate cloudflare_image_transform:install
+```
+
 ### Usage
 
 ```erb
@@ -88,7 +94,7 @@ See the [base gem](https://github.com/vkononov/cloudflare-image-transform#respon
 
 ## Configuration
 
-Every setting is optional. Set them in `config/initializers/cloudflare_image_transform.rb`:
+Every setting is optional. Set them in `config/initializers/cloudflare_image_transform.rb`, which the install command creates:
 
 ```ruby
 Cloudflare::Image::Transform.configure do |config|
