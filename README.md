@@ -53,6 +53,8 @@ bundle install
 <%= cloudflare_image_tag '/uploads/photo.jpg', width: 400, fit: :cover, alt: 'Photo' %>
 ```
 
+With transformations enabled, which is the default outside development and test, this renders:
+
 ```html
 <img width="400" alt="Photo" src="/cdn-cgi/image/fit=cover,width=400/uploads/photo.jpg" />
 ```
@@ -100,7 +102,7 @@ The settings, presets, trusted origins and errors are those of [cloudflare-image
 
 | Setting | Default | Purpose |
 |---------|---------|---------|
-| `enabled` | `false` in development and test, `true` elsewhere | The `/cdn-cgi/image` path only exists on Cloudflare, so local environments keep the original image paths. Set `config.enabled = true` in your initializer to override it, for example on a staging server that is behind Cloudflare |
+| `enabled` | `false` in development and test, `true` elsewhere | The `/cdn-cgi/image` path only exists on Cloudflare, so local environments keep the original image paths. Set `config.enabled = true` in your initializer to override it, for example on a staging server that runs with `RAILS_ENV=development` or `test` behind Cloudflare |
 
 > [!WARNING]
 > Remote images are refused unless their host is trusted. If you pass user-supplied URLs to the helper, read [Trusted Origins](https://github.com/vkononov/cloudflare-image-transform#trusted-origins) first.
