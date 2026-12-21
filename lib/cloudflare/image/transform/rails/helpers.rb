@@ -8,9 +8,10 @@ module Cloudflare
           # Builds an <img> tag. Transformation options such as `fit` and `quality` go to Cloudflare, and the
           # rest become HTML attributes. An asset name such as 'logo.png' is resolved as `image_tag` does.
           # With `widths`, from the call or the preset, the tag also gets a `srcset`, and `sizes` comes from
-          # the preset unless the call gives its own. An SVG is rendered without transformations, since a
-          # vector has no pixels to resize, but its source is still validated. With `rejected_sources` set to
-          # `:original`, a source that is not in `allowed_origins` is rendered without transformations.
+          # the preset unless the call gives its own, with `auto` in front when the image is lazy. An SVG is
+          # rendered without transformations, since a vector has no pixels to resize, but its source is still
+          # validated. With `rejected_sources` set to `:original`, a source that is not in `allowed_origins`
+          # is rendered without transformations.
           def cloudflare_image_tag(source, widths: nil, preset: nil, **options)
             source = image_path(source) if asset_name?(source)
             return plain_image_tag(source, preset, options) if vector?(source)
@@ -62,9 +63,18 @@ module Cloudflare
             widths ||= definition[:widths]
             return unless widths
 
-            attributes[:sizes] ||= definition[:sizes]
-            attributes[:srcset] = Transform.srcset(source, widths: widths, preset: preset, **transformation)
-            warn_about_missing_sizes(source) unless attributes[:sizes]
+            sizes = attributes.delete(:sizes) || definition[:sizes]
+            warn_about_missing_sizes(source) unless sizes
+            srcset = Transform.srcset(source, widths: widths, preset: preset, **transformation)
+            attributes.update(srcset: srcset, sizes: lazy_sizes(sizes, attributes[:loading])) if srcset
+          end
+
+          # A lazy image is loaded once the page is laid out, so browsers that understand `auto` can
+          # measure it. The rest of the list is for browsers that do not.
+          def lazy_sizes(sizes, loading)
+            return sizes unless sizes && loading.to_s == 'lazy' && !sizes.start_with?('auto')
+
+            "auto, #{sizes}"
           end
 
           def warn_about_missing_sizes(source)
