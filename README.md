@@ -115,6 +115,8 @@ config.presets = {
                          sizes: '(min-width: 1024px) 33vw, 100vw', alt: 'Photo' %>
 ```
 
+With `loading: 'lazy'`, the helper writes `sizes="auto, ..."`. Browsers that support `auto` use the width the image has on the page, and the others use your `sizes`. Images that load right away keep your `sizes` as they are. When no `srcset` is built, as in development and test, the tag has no `sizes`.
+
 Write `sizes` in `px`, `vw` and `calc`, not `rem`, which does not follow a font size that your CSS sets on `html`.
 
 See the [base gem](https://github.com/vkononov/cloudflare-image-transform#responsive-images) for more on how `srcset` is built.
