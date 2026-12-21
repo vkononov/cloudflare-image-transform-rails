@@ -10,7 +10,8 @@ class HelpersTest < ActionView::TestCase
     ::Rails.logger = Logger.new(@log)
     Cloudflare::Image::Transform.configure do |config|
       config.enabled = true
-      config.presets = {card: {width: 640, height: 360, fit: :cover}}
+      config.presets = {card: {width: 640, height: 360, fit: :cover},
+                        gallery: {fit: :cover, widths: [320, 640], sizes: '(min-width: 768px) 50vw, 100vw'}}
     end
   end
 
@@ -51,6 +52,23 @@ class HelpersTest < ActionView::TestCase
 
     assert_equal '/cdn-cgi/image/fit=cover,height=360,width=640/uploads/photo.jpg', attribute(html, 'src')
     assert_includes attribute(html, 'srcset'), '/cdn-cgi/image/fit=cover,height=180,width=320/uploads/photo.jpg 320w'
+  end
+
+  def test_takes_widths_and_sizes_from_the_preset
+    html = cloudflare_image_tag('/uploads/photo.jpg', preset: :gallery, alt: '')
+
+    assert_equal '/cdn-cgi/image/fit=cover,width=320/uploads/photo.jpg 320w, ' \
+                 '/cdn-cgi/image/fit=cover,width=640/uploads/photo.jpg 640w', attribute(html, 'srcset')
+    assert_equal '(min-width: 768px) 50vw, 100vw', attribute(html, 'sizes')
+    assert_nil attribute(html, 'widths')
+    assert_empty @log.string
+  end
+
+  def test_widths_and_sizes_in_the_call_replace_the_preset_values
+    html = cloudflare_image_tag('/uploads/photo.jpg', preset: :gallery, widths: [100], sizes: '50px', alt: '')
+
+    assert_equal '/cdn-cgi/image/fit=cover,width=100/uploads/photo.jpg 100w', attribute(html, 'srcset')
+    assert_equal '50px', attribute(html, 'sizes')
   end
 
   def test_keeps_the_original_image_when_transformations_are_disabled
