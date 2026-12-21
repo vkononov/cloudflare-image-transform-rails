@@ -30,7 +30,7 @@ class HelpersRejectedSourcesTest < ActionView::TestCase
     assert_raises(Cloudflare::Image::Transform::InvalidOptionError) do
       cloudflare_image_tag('https://evil.example.net/a.jpg', fit: :bogus, alt: '')
     end
-    %w[http://img.example.net/a.jpg https://user@img.example.net/a.jpg /a/../b.jpg //cdn.example.net/a.jpg].each do |source|
+    %w[http://img.test/a.jpg https://u@img.test/a.jpg /a/../b.jpg //cdn.test/a.jpg].each do |source|
       assert_raises(Cloudflare::Image::Transform::InvalidSourceError) { cloudflare_image_tag(source, alt: '') }
     end
   end
