@@ -29,6 +29,7 @@ Supports **Rails 5.0 → latest** and **Ruby 2.6 → latest**, with the full Rai
   - [Usage](#usage)
 - [Responsive Images](#responsive-images)
 - [Configuration](#configuration)
+- [Testing](#testing)
 - [Development](#development)
   - [Setup](#setup)
   - [Running the Test Suite](#running-the-test-suite)
@@ -145,6 +146,26 @@ The settings, presets, trusted origins and errors are those of [cloudflare-image
 
 > [!WARNING]
 > Remote images are refused unless their host is trusted, and with `rejected_sources = :original` they are shown as they were given. If you pass user-supplied URLs to the helper, read [Trusted Origins](https://github.com/vkononov/cloudflare-image-transform#trusted-origins) first.
+
+## Testing
+
+Transformations are off in the test environment, so the images in your tests keep their original paths. To check the transformed images a page produces, include the helper and wrap the request:
+
+```ruby
+ActiveSupport::TestCase.include Cloudflare::Image::Transform::Rails::TestHelper
+```
+
+```ruby
+test 'articles show transformed images' do
+  with_transformations do
+    get articles_url
+
+    assert_select "img[src^='/cdn-cgi/image/']"
+  end
+end
+```
+
+`with_transformations` changes a global setting for the length of the block, so use it with Rails' default process-based parallel tests, not with threads.
 
 ## Development
 
