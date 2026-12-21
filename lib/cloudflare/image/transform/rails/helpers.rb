@@ -28,10 +28,23 @@ module Cloudflare
           def transformed_image_tag(source, widths, preset, options)
             transformation = options.slice(*OPTIONS)
             attributes = {width: options[:width], height: options[:height]}.compact.merge(options.except(*OPTIONS))
-            attributes[:src] = Transform.url(source, preset: preset, **transformation)
+            attributes[:src] = Transform.url(source, preset: preset, **source_options(transformation, preset, widths))
             add_srcset(attributes, source, widths, preset, transformation)
 
             tag(:img, attributes)
+          end
+
+          # The `src` is for browsers that ignore `srcset`. Without a width of its own, it gets the middle one.
+          def source_options(transformation, preset, widths)
+            definition = preset ? Transform.preset(preset) : {}
+            widths ||= definition[:widths]
+            return transformation unless widths
+
+            inherited = Transform.configuration.default_options.merge(definition)
+            return transformation if transformation.fetch(:width) { inherited[:width] }
+
+            sorted = Transform::Options.widths(widths)
+            transformation.merge(width: sorted[sorted.size / 2])
           end
 
           def html_attributes(options)

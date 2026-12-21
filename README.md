@@ -92,7 +92,7 @@ Pass `widths` to get a `srcset`, and always pass `sizes` with it. Without `sizes
                          sizes: '(min-width: 960px) 640px, 100vw', alt: 'Photo' %>
 ```
 
-* **`width`** sizes the `src`, which browsers without `srcset` support use.
+* **`width`** sizes the `src`, which browsers without `srcset` support use. Without a `width`, here or in the preset, the `src` gets the middle one of the `widths`.
 * **High-density screens**: Include widths for 2x and 3x screens. The `1280` above is for the 640 pixel slot on a 2x screen.
 * **Cropped images**: With both `width` and `height`, the height scales with each candidate, so every candidate has the same proportions.
 
