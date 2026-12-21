@@ -12,6 +12,9 @@ Cloudflare::Image::Transform.configure do |config|
   # Root-relative paths are always allowed. Also restrict Sources in Cloudflare, since anyone can type a URL by hand.
   # config.allowed_origins = ['img.example.net/uploads', '*.example.org']
 
+  # Render the image as it was given, instead of raising, when a source is not in allowed_origins.
+  # config.rejected_sources = :original
+
   # Named sets of options, picked with `preset:`. A preset can also hold the `widths` and `sizes` of a responsive image.
   # config.presets = {card: {width: 640, fit: :cover, widths: [320, 640, 960], sizes: '(min-width: 768px) 50vw, 100vw'}}
 end

@@ -9,11 +9,22 @@ module Cloudflare
           # rest become HTML attributes. An asset name such as 'logo.png' is resolved as `image_tag` does.
           # With `widths`, from the call or the preset, the tag also gets a `srcset`, and `sizes` comes from
           # the preset unless the call gives its own. An SVG is rendered without transformations, since a
-          # vector has no pixels to resize, but its source is still validated.
+          # vector has no pixels to resize, but its source is still validated. With `rejected_sources` set to
+          # `:original`, a source that is not in `allowed_origins` is rendered without transformations.
           def cloudflare_image_tag(source, widths: nil, preset: nil, **options)
             source = image_path(source) if asset_name?(source)
             return plain_image_tag(source, preset, options) if vector?(source)
 
+            transformed_image_tag(source, widths, preset, options)
+          rescue Transform::OriginNotAllowedError
+            raise unless Transform.configuration.rejected_sources == :original
+
+            tag(:img, html_attributes(options).merge(src: Transform::Source.new(source).url))
+          end
+
+          private
+
+          def transformed_image_tag(source, widths, preset, options)
             transformation = options.slice(*OPTIONS)
             attributes = {width: options[:width], height: options[:height]}.compact.merge(options.except(*OPTIONS))
             attributes[:src] = Transform.url(source, preset: preset, **transformation)
@@ -22,7 +33,9 @@ module Cloudflare
             tag(:img, attributes)
           end
 
-          private
+          def html_attributes(options)
+            options.except(*(OPTIONS - %i[width height]), :sizes)
+          end
 
           def asset_name?(source)
             source.is_a?(String) && !source.start_with?('/') && !source.match?(%r{\A[a-z][a-z0-9+.-]*://}i)
@@ -35,8 +48,7 @@ module Cloudflare
           def plain_image_tag(source, preset, options)
             Transform.preset(preset) if preset
             Transform::Options.normalize(options.slice(*OPTIONS))
-            attributes = options.except(*(OPTIONS - %i[width height]), :sizes)
-            tag(:img, attributes.merge(src: untransformed_url(source)))
+            tag(:img, html_attributes(options).merge(src: untransformed_url(source)))
           end
 
           def untransformed_url(source)
