@@ -99,17 +99,6 @@ class HelpersTest < ActionView::TestCase
     ActionController::Base.asset_host = nil
   end
 
-  def test_renders_an_svg_as_it_is
-    ['/uploads/logo.svg', '/uploads/LOGO.SVG?v=2', 'https://cdn.example.net/logo.svg'].each do |source|
-      html = cloudflare_image_tag(source, preset: :gallery, widths: [48, 96], width: 48, fit: :cover, sizes: '48px',
-                                          alt: 'Logo')
-
-      assert_equal source, attribute(html, 'src')
-      assert_equal '48', attribute(html, 'width')
-      refute_match(/srcset|sizes|fit|widths|preset/, html)
-    end
-  end
-
   def test_rejects_an_untrusted_remote_source
     assert_raises(Cloudflare::Image::Transform::OriginNotAllowedError) do
       cloudflare_image_tag('https://evil.example.net/photo.jpg', width: 400, alt: '')

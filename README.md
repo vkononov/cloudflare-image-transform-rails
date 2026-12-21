@@ -81,7 +81,7 @@ The source is a root-relative path, an HTTPS URL or an asset name such as `'logo
 | `widths:` | A list of widths for `srcset`. See [Responsive Images](#responsive-images) |
 | Anything else, such as `alt`, `class`, `loading` and `sizes` | HTML attributes on the tag |
 
-An SVG source is rendered as it is, with only `width`, `height` and the HTML attributes, since a vector has no pixels to resize.
+An SVG source is rendered without transformations, with only `width`, `height` and the HTML attributes, since a vector has no pixels to resize. Its source and options are validated like any other image, and `host` applies to root-relative paths.
 
 ## Responsive Images
 

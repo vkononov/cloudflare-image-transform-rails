@@ -8,11 +8,11 @@ module Cloudflare
           # Builds an <img> tag. Transformation options such as `fit` and `quality` go to Cloudflare, and the
           # rest become HTML attributes. An asset name such as 'logo.png' is resolved as `image_tag` does.
           # With `widths`, from the call or the preset, the tag also gets a `srcset`, and `sizes` comes from
-          # the preset unless the call gives its own. An SVG is rendered as it is, since a vector has no
-          # pixels to resize.
+          # the preset unless the call gives its own. An SVG is rendered without transformations, since a
+          # vector has no pixels to resize, but its source is still validated.
           def cloudflare_image_tag(source, widths: nil, preset: nil, **options)
             source = image_path(source) if asset_name?(source)
-            return plain_image_tag(source, options) if vector?(source)
+            return plain_image_tag(source, preset, options) if vector?(source)
 
             transformation = options.slice(*OPTIONS)
             attributes = {width: options[:width], height: options[:height]}.compact.merge(options.except(*OPTIONS))
@@ -32,8 +32,17 @@ module Cloudflare
             source.is_a?(String) && source.split(/[?#]/, 2).first.to_s.match?(/\.svg\z/i)
           end
 
-          def plain_image_tag(source, options)
-            tag(:img, options.except(*(OPTIONS - %i[width height]), :sizes).merge(src: source))
+          def plain_image_tag(source, preset, options)
+            Transform.preset(preset) if preset
+            Transform::Options.normalize(options.slice(*OPTIONS))
+            attributes = options.except(*(OPTIONS - %i[width height]), :sizes)
+            tag(:img, attributes.merge(src: untransformed_url(source)))
+          end
+
+          def untransformed_url(source)
+            configuration = Transform.configuration.dup
+            configuration.default_options = {}
+            Transform::Transformer.new(configuration).url(source)
           end
 
           def add_srcset(attributes, source, widths, preset, transformation)
