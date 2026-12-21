@@ -88,6 +88,17 @@ class HelpersTest < ActionView::TestCase
     assert_includes @log.string, 'add `sizes`'
   end
 
+  def test_resolves_an_asset_name_through_the_asset_helpers
+    Cloudflare::Image::Transform.configuration.allowed_origins = ['cdn.example.net']
+    ActionController::Base.asset_host = 'https://cdn.example.net'
+
+    html = cloudflare_image_tag('logo.png', width: 64, alt: '')
+
+    assert_equal '/cdn-cgi/image/width=64/https://cdn.example.net/images/logo.png', attribute(html, 'src')
+  ensure
+    ActionController::Base.asset_host = nil
+  end
+
   def test_rejects_an_untrusted_remote_source
     assert_raises(Cloudflare::Image::Transform::OriginNotAllowedError) do
       cloudflare_image_tag('https://evil.example.net/photo.jpg', width: 400, alt: '')

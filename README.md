@@ -72,7 +72,7 @@ With transformations enabled, which is the default outside development and test,
 <img width="400" alt="Photo" src="/cdn-cgi/image/fit=cover,width=400/uploads/photo.jpg" />
 ```
 
-The source is a root-relative path or an HTTPS URL, not an asset pipeline name such as `'logo.png'`. Arguments go to one of two places:
+The source is a root-relative path, an HTTPS URL or an asset name such as `'logo.png'`, which is resolved the way `image_tag` resolves it. Arguments go to one of two places:
 
 | Argument | Goes to |
 |----------|---------|
