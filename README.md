@@ -106,7 +106,14 @@ config.presets = {
 <%= cloudflare_image_tag '/uploads/photo.jpg', preset: :card, alt: 'Photo' %>
 ```
 
-`widths:` or `sizes:` in the call replace the preset's values. Write `sizes` in `px`, `vw` and `calc`, not `rem`, which does not follow a font size that your CSS sets on `html`.
+`widths:` or `sizes:` in the call replace the preset's values, for a slot that is laid out differently:
+
+```erb
+<%= cloudflare_image_tag '/uploads/photo.jpg', preset: :card,
+                         sizes: '(min-width: 1024px) 33vw, 100vw', alt: 'Photo' %>
+```
+
+Write `sizes` in `px`, `vw` and `calc`, not `rem`, which does not follow a font size that your CSS sets on `html`.
 
 See the [base gem](https://github.com/vkononov/cloudflare-image-transform#responsive-images) for more on how `srcset` is built.
 
