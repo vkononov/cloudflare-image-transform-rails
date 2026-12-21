@@ -139,8 +139,7 @@ The settings, presets, trusted origins and errors are those of [cloudflare-image
 | Setting | Default | Purpose |
 |---------|---------|---------|
 | `enabled` | `false` in development and test, `true` elsewhere | The `/cdn-cgi/image` path only exists on Cloudflare, so local environments keep the original image paths. Set `config.enabled = true` in your initializer to override it, for example on a staging server that runs with `RAILS_ENV=development` or `test` behind Cloudflare |
-
-| `rejected_sources` | `:raise` | What the helper does when the gem refuses a source, such as a host that is not in `allowed_origins`. `:raise` raises the error. `:original` renders the image as it was given, without transformations. Use it when sources come from content you do not control, such as Markdown. Option and preset mistakes still raise |
+| `rejected_sources` | `:raise` | What the helper does when a source's host is not in `allowed_origins`. `:raise` raises the error. `:original` renders the image as it was given, without transformations, but only for a host that is not in `allowed_origins`. Other source errors, such as an `http://` URL, credentials, a port or dot segments in the path, still raise, as do option and preset mistakes. Use it when sources come from content you do not control, such as Markdown |
 
 > [!WARNING]
 > Remote images are refused unless their host is trusted, and with `rejected_sources = :original` they are shown as they were given. If you pass user-supplied URLs to the helper, read [Trusted Origins](https://github.com/vkononov/cloudflare-image-transform#trusted-origins) first.
