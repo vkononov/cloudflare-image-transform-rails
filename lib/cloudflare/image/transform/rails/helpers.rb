@@ -10,16 +10,16 @@ module Cloudflare
           # With `widths`, from the call or the preset, the tag also gets a `srcset`, and `sizes` comes from
           # the preset unless the call gives its own. An SVG is rendered without transformations, since a
           # vector has no pixels to resize, but its source is still validated. With `rejected_sources` set to
-          # `:original`, a host that is not allowed is rendered as given.
+          # `:original`, a source that is not in `allowed_origins` is rendered without transformations.
           def cloudflare_image_tag(source, widths: nil, preset: nil, **options)
             source = image_path(source) if asset_name?(source)
             return plain_image_tag(source, preset, options) if vector?(source)
 
             transformed_image_tag(source, widths, preset, options)
           rescue Transform::OriginNotAllowedError
-            raise unless original_on_rejection?(source)
+            raise unless Transform.configuration.rejected_sources == :original
 
-            tag(:img, html_attributes(options).merge(src: source))
+            tag(:img, html_attributes(options).merge(src: Transform::Source.new(source).url))
           end
 
           private
@@ -31,10 +31,6 @@ module Cloudflare
             add_srcset(attributes, source, widths, preset, transformation)
 
             tag(:img, attributes)
-          end
-
-          def original_on_rejection?(source)
-            Transform.configuration.rejected_sources == :original && source.is_a?(String) && !source.empty?
           end
 
           def html_attributes(options)

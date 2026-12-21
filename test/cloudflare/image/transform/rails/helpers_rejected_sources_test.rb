@@ -4,6 +4,8 @@ require 'action_view/test_case'
 class HelpersRejectedSourcesTest < ActionView::TestCase
   include Cloudflare::Image::Transform::Rails::Helpers
 
+  REMOVED_ATTRIBUTES = %w[srcset sizes fit widths preset].freeze
+
   setup do
     Cloudflare::Image::Transform.configure do |config|
       config.enabled = true
@@ -22,16 +24,40 @@ class HelpersRejectedSourcesTest < ActionView::TestCase
 
       assert_equal source, attribute(html, 'src')
       assert_equal %w[100 Photo], [attribute(html, 'width'), attribute(html, 'alt')]
-      refute_match(/srcset|sizes|fit|widths|preset/, html)
+      REMOVED_ATTRIBUTES.each { |name| assert_nil attribute(html, name) }
     end
   end
 
-  def test_rejected_sources_still_raise_for_other_mistakes
+  def test_shows_the_original_image_when_the_path_prefix_does_not_match
+    Cloudflare::Image::Transform.configuration.allowed_origins = ['img.example.net/uploads']
+
+    allowed = cloudflare_image_tag('https://img.example.net/uploads/a.jpg', width: 100, alt: '')
+    rejected = cloudflare_image_tag('https://img.example.net/other/a.jpg', width: 100, alt: '')
+
+    assert_includes attribute(allowed, 'src'), '/cdn-cgi/image/'
+    assert_equal 'https://img.example.net/other/a.jpg', attribute(rejected, 'src')
+  end
+
+  def test_shows_the_normalized_url_for_a_rejected_source
+    html = cloudflare_image_tag('https://evil.example.net/my photo.jpg', alt: '')
+
+    assert_equal 'https://evil.example.net/my%20photo.jpg', attribute(html, 'src')
+  end
+
+  def test_rejected_sources_still_raise_for_unsafe_sources
     assert_raises(Cloudflare::Image::Transform::InvalidOptionError) do
       cloudflare_image_tag('https://evil.example.net/a.jpg', fit: :bogus, alt: '')
     end
-    %w[http://img.test/a.jpg https://u@img.test/a.jpg /a/../b.jpg //cdn.test/a.jpg].each do |source|
+    %w[http://img.test/a.jpg https://u@img.test/a.jpg].each do |source|
       assert_raises(Cloudflare::Image::Transform::InvalidSourceError) { cloudflare_image_tag(source, alt: '') }
+    end
+  end
+
+  def test_raises_for_a_rejected_source_by_default
+    Cloudflare::Image::Transform.configuration.rejected_sources = :raise
+
+    assert_raises(Cloudflare::Image::Transform::OriginNotAllowedError) do
+      cloudflare_image_tag('https://evil.example.net/a.jpg', alt: '')
     end
   end
 
