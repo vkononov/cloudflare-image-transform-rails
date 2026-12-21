@@ -6,12 +6,18 @@ module Cloudflare
           OPTIONS = Transform::Options::OPTIONS.keys.freeze
 
           # Builds an <img> tag. Transformation options such as `fit` and `quality` go to Cloudflare,
-          # and the rest become HTML attributes. With `widths`, the tag also gets a `srcset`.
+          # and the rest become HTML attributes. With `widths`, from the call or the preset, the tag
+          # also gets a `srcset`, and `sizes` comes from the preset unless the call gives its own.
           def cloudflare_image_tag(source, widths: nil, preset: nil, **options)
             transformation = options.slice(*OPTIONS)
             attributes = {width: options[:width], height: options[:height]}.compact.merge(options.except(*OPTIONS))
             attributes[:src] = Transform.url(source, preset: preset, **transformation)
-            add_srcset(attributes, source, widths, preset, transformation) if widths
+            definition = preset ? Transform.preset(preset) : {}
+            widths ||= definition[:widths]
+            if widths
+              attributes[:sizes] ||= definition[:sizes]
+              add_srcset(attributes, source, widths, preset, transformation)
+            end
 
             tag(:img, attributes)
           end

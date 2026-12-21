@@ -77,7 +77,7 @@ The source is a root-relative path or an HTTPS URL, not an asset pipeline name s
 | Argument | Goes to |
 |----------|---------|
 | `width`, `height`, `fit`, `format`, `quality` and the other [Cloudflare options](https://developers.cloudflare.com/images/optimization/features/) | The transformation URL. `width` and `height` are also set on the tag, so the page does not jump while the image loads |
-| `preset:` | A named set of options. See [Configuration](#configuration) |
+| `preset:` | A named set of options, and optionally `widths` and `sizes`. See [Configuration](#configuration) |
 | `widths:` | A list of widths for `srcset`. See [Responsive Images](#responsive-images) |
 | Anything else, such as `alt`, `class`, `loading` and `sizes` | HTML attributes on the tag |
 
@@ -93,6 +93,27 @@ Pass `widths` to get a `srcset`, and always pass `sizes` with it. Without `sizes
 * **`width`** sizes the `src`, which browsers without `srcset` support use.
 * **High-density screens**: Include widths for 2x and 3x screens. The `1280` above is for the 640 pixel slot on a 2x screen.
 * **Cropped images**: With both `width` and `height`, the height scales with each candidate, so every candidate has the same proportions.
+
+A [preset](#configuration) can hold `widths` and `sizes`, so a slot that appears in several places is described once:
+
+```ruby
+config.presets = {
+  card: {widths: [320, 480, 720, 1080], sizes: '(min-width: 768px) 50vw, 100vw'}
+}
+```
+
+```erb
+<%= cloudflare_image_tag '/uploads/photo.jpg', preset: :card, alt: 'Photo' %>
+```
+
+`widths:` or `sizes:` in the call replace the preset's values, for a slot that is laid out differently:
+
+```erb
+<%= cloudflare_image_tag '/uploads/photo.jpg', preset: :card,
+                         sizes: '(min-width: 1024px) 33vw, 100vw', alt: 'Photo' %>
+```
+
+Write `sizes` in `px`, `vw` and `calc`, not `rem`, which does not follow a font size that your CSS sets on `html`.
 
 See the [base gem](https://github.com/vkononov/cloudflare-image-transform#responsive-images) for more on how `srcset` is built.
 
