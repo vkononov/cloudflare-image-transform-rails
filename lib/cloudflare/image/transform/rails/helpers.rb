@@ -8,9 +8,12 @@ module Cloudflare
           # Builds an <img> tag. Transformation options such as `fit` and `quality` go to Cloudflare, and the
           # rest become HTML attributes. An asset name such as 'logo.png' is resolved as `image_tag` does.
           # With `widths`, from the call or the preset, the tag also gets a `srcset`, and `sizes` comes from
-          # the preset unless the call gives its own.
+          # the preset unless the call gives its own. An SVG is rendered as it is, since a vector has no
+          # pixels to resize.
           def cloudflare_image_tag(source, widths: nil, preset: nil, **options)
             source = image_path(source) if asset_name?(source)
+            return plain_image_tag(source, options) if vector?(source)
+
             transformation = options.slice(*OPTIONS)
             attributes = {width: options[:width], height: options[:height]}.compact.merge(options.except(*OPTIONS))
             attributes[:src] = Transform.url(source, preset: preset, **transformation)
@@ -23,6 +26,14 @@ module Cloudflare
 
           def asset_name?(source)
             source.is_a?(String) && !source.start_with?('/') && !source.match?(%r{\A[a-z][a-z0-9+.-]*://}i)
+          end
+
+          def vector?(source)
+            source.is_a?(String) && source.split(/[?#]/, 2).first.to_s.match?(/\.svg\z/i)
+          end
+
+          def plain_image_tag(source, options)
+            tag(:img, options.except(*(OPTIONS - %i[width height]), :sizes).merge(src: source))
           end
 
           def add_srcset(attributes, source, widths, preset, transformation)
