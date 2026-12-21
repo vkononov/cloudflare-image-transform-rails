@@ -72,7 +72,7 @@ With transformations enabled, which is the default outside development and test,
 <img width="400" alt="Photo" src="/cdn-cgi/image/fit=cover,width=400/uploads/photo.jpg" />
 ```
 
-The source is a root-relative path, an HTTPS URL or an asset name such as `'logo.png'`, which is resolved the way `image_tag` resolves it. Arguments go to one of two places:
+The source is a root-relative path, an HTTPS URL or an asset name such as `'logo.png'`, which is resolved the way `image_tag` resolves it. Any string without a leading `/` or a scheme is treated as an asset name. When `asset_host` is configured, an asset name resolves to an absolute URL, which must be HTTPS and on a host listed in `allowed_origins`. Otherwise the helper raises `InvalidSourceError` or `OriginNotAllowedError`. Arguments go to one of two places:
 
 | Argument | Goes to |
 |----------|---------|
@@ -80,6 +80,8 @@ The source is a root-relative path, an HTTPS URL or an asset name such as `'logo
 | `preset:` | A named set of options, and optionally `widths` and `sizes`. See [Configuration](#configuration) |
 | `widths:` | A list of widths for `srcset`. See [Responsive Images](#responsive-images) |
 | Anything else, such as `alt`, `class`, `loading` and `sizes` | HTML attributes on the tag |
+
+An SVG source is rendered without transformations, with only `width`, `height` and the HTML attributes, since a vector has no pixels to resize. Its source and options are validated like any other image, and `host` applies to root-relative paths.
 
 ## Responsive Images
 
