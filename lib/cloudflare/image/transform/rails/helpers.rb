@@ -15,13 +15,12 @@ module Cloudflare
           # validated. With `rejected_sources` set to `:original`, a source that is not in `allowed_origins`
           # is rendered without transformations. As with `image_tag`, `size: '400x300'` stands for `width` and
           # `height`, and `size: '400'` for a square. It also applies the `loading` and `decoding` defaults
-          # from `config.action_view.image_loading` and `image_decoding`.
-          def cloudflare_image_tag(source, widths: nil, preset: nil, **options)
+          # from `config.action_view.image_loading` and `image_decoding`. With `absolute: true` the URLs
+          # include a host, which is `host` from the configuration or else the one `image_url` would use.
+          def cloudflare_image_tag(source, widths: nil, preset: nil, absolute: nil, **options)
             options = with_image_defaults(expand_size(options))
             source = image_path(source) if asset_name?(source)
-            return plain_image_tag(source, preset, options) if vector?(source)
-
-            transformed_image_tag(source, widths, preset, options)
+            build_image_tag(source, widths, preset, options, absolute_placement(absolute))
           rescue Transform::OriginNotAllowedError
             raise unless Transform.configuration.rejected_sources == :original
 
@@ -42,6 +41,26 @@ module Cloudflare
             match ? options.merge(width: match[1], height: match[2] || match[1]) : options
           end
 
+          def build_image_tag(source, widths, preset, options, place)
+            return plain_image_tag(source, preset, options, place) if vector?(source)
+
+            transformed_image_tag(source, widths, preset, options, place)
+          end
+
+          def absolute_placement(absolute)
+            return {} unless absolute
+            raise Transform::InvalidOptionError, 'absolute must be true or false' unless absolute == true
+            return {absolute: true} if Transform.configuration.host || !Transform.configuration.enabled
+
+            {host: asset_url_host}
+          end
+
+          def asset_url_host
+            URI.parse(image_url('/')).host ||
+              raise(Transform::InvalidOptionError,
+                    'absolute needs a host. Set host in the configuration or asset_host in Rails')
+          end
+
           def with_image_defaults(options)
             IMAGE_DEFAULTS.each_with_object(options.dup) do |(attribute, setting), result|
               value = public_send(setting) if respond_to?(setting)
@@ -49,8 +68,8 @@ module Cloudflare
             end
           end
 
-          def transformed_image_tag(source, widths, preset, options)
-            transformation = options.slice(*OPTIONS)
+          def transformed_image_tag(source, widths, preset, options, place)
+            transformation = options.slice(*OPTIONS).merge(place)
             attributes = {width: options[:width], height: options[:height]}.compact.merge(options.except(*OPTIONS))
             attributes[:src] = Transform.url(source, preset: preset, **source_options(transformation, preset, widths))
             add_srcset(attributes, source, widths, preset, transformation)
@@ -83,16 +102,16 @@ module Cloudflare
             source.is_a?(String) && source.split(/[?#]/, 2).first.to_s.match?(/\.svg\z/i)
           end
 
-          def plain_image_tag(source, preset, options)
+          def plain_image_tag(source, preset, options, place)
             Transform.preset(preset) if preset
             Transform::Options.normalize(options.slice(*OPTIONS))
-            tag(:img, html_attributes(options).merge(src: untransformed_url(source)))
+            tag(:img, html_attributes(options).merge(src: untransformed_url(source, place)))
           end
 
-          def untransformed_url(source)
+          def untransformed_url(source, place)
             configuration = Transform.configuration.dup
             configuration.default_options = {}
-            Transform::Transformer.new(configuration).url(source)
+            Transform::Transformer.new(configuration).url(source, **place)
           end
 
           def add_srcset(attributes, source, widths, preset, transformation)

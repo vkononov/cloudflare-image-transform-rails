@@ -1,5 +1,7 @@
 Cloudflare::Image::Transform.configure do |config|
   # Your site's host, the only remote host trusted by default.
+  # With `absolute: true`, such as for emails and feeds, image URLs use this host.
+  # Without it, they use the host that `image_url` would, such as `asset_host`.
   # config.host = 'www.example.com'
 
   # Turn transformations on or off.
