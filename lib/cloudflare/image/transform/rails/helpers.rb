@@ -4,6 +4,7 @@ module Cloudflare
       module Rails
         module Helpers
           OPTIONS = Transform::Options::OPTIONS.keys.freeze
+          IMAGE_DEFAULTS = {loading: :image_loading, decoding: :image_decoding}.freeze
 
           # Builds an <img> tag. Transformation options such as `fit` and `quality` go to Cloudflare, and the
           # rest become HTML attributes. An asset name such as 'logo.png' is resolved as `image_tag` does.
@@ -11,8 +12,10 @@ module Cloudflare
           # the preset unless the call gives its own, with `auto` in front when the image is lazy. An SVG is
           # rendered without transformations, since a vector has no pixels to resize, but its source is still
           # validated. With `rejected_sources` set to `:original`, a source that is not in `allowed_origins`
-          # is rendered without transformations.
+          # is rendered without transformations. Like `image_tag`, it applies the `loading` and `decoding`
+          # defaults from `config.action_view.image_loading` and `image_decoding`.
           def cloudflare_image_tag(source, widths: nil, preset: nil, **options)
+            options = with_image_defaults(options)
             source = image_path(source) if asset_name?(source)
             return plain_image_tag(source, preset, options) if vector?(source)
 
@@ -24,6 +27,13 @@ module Cloudflare
           end
 
           private
+
+          def with_image_defaults(options)
+            IMAGE_DEFAULTS.each_with_object(options.dup) do |(attribute, setting), result|
+              value = public_send(setting) if respond_to?(setting)
+              result[attribute] ||= value if value
+            end
+          end
 
           def transformed_image_tag(source, widths, preset, options)
             transformation = options.slice(*OPTIONS)
