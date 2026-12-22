@@ -17,7 +17,7 @@ class HelpersSizeTest < ActionView::TestCase
 
     assert_equal '400', attribute(html, 'width')
     assert_equal '300', attribute(html, 'height')
-    assert_equal '/cdn-cgi/image/height=300,width=400/a.jpg', attribute(html, 'src')
+    assert_equal '/cdn-cgi/image/format=auto,height=300,width=400/a.jpg', attribute(html, 'src')
     assert_nil attribute(html, 'size')
   end
 
@@ -30,8 +30,8 @@ class HelpersSizeTest < ActionView::TestCase
   def test_size_scales_the_height_of_every_srcset_candidate
     html = cloudflare_image_tag('/a.jpg', size: '400x300', widths: [200, 400], sizes: '400px', alt: '')
 
-    assert_equal '/cdn-cgi/image/height=150,width=200/a.jpg 200w, /cdn-cgi/image/height=300,width=400/a.jpg 400w',
-                 attribute(html, 'srcset')
+    assert_equal '/cdn-cgi/image/format=auto,height=150,width=200/a.jpg 200w, ' \
+                 '/cdn-cgi/image/format=auto,height=300,width=400/a.jpg 400w', attribute(html, 'srcset')
   end
 
   def test_size_works_for_images_that_are_not_transformed
@@ -45,7 +45,7 @@ class HelpersSizeTest < ActionView::TestCase
   def test_a_size_that_is_not_a_number_is_dropped_like_image_tag_does
     html = cloudflare_image_tag('/a.jpg', size: 'big', alt: '')
 
-    assert_equal '/a.jpg', attribute(html, 'src')
+    assert_equal '/cdn-cgi/image/format=auto/a.jpg', attribute(html, 'src')
     assert_nil attribute(html, 'width')
     assert_nil attribute(html, 'size')
   end
@@ -53,7 +53,7 @@ class HelpersSizeTest < ActionView::TestCase
   def test_a_decimal_size_is_dropped_instead_of_raising
     html = cloudflare_image_tag('/a.jpg', size: '400.5x300', alt: '')
 
-    assert_equal '/a.jpg', attribute(html, 'src')
+    assert_equal '/cdn-cgi/image/format=auto/a.jpg', attribute(html, 'src')
     assert_nil attribute(html, 'width')
   end
 
