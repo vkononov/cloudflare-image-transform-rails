@@ -4,7 +4,7 @@ module Cloudflare
       module Rails
         module Helpers
           OPTIONS = Transform::Options::OPTIONS.keys.freeze
-          SIZE = /\A(\d+(?:\.\d+)?)(?:x(\d+(?:\.\d+)?))?\z/.freeze
+          SIZE = /\A(\d+)(?:x(\d+))?\z/.freeze
 
           # Builds an <img> tag. Transformation options such as `fit` and `quality` go to Cloudflare, and the
           # rest become HTML attributes. An asset name such as 'logo.png' is resolved as `image_tag` does.
