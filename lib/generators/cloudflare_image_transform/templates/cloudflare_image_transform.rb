@@ -8,7 +8,8 @@ Cloudflare::Image::Transform.configure do |config|
   # config.enabled = true
 
   # Optional: Options added to every image. A preset or a call can override them.
-  # config.default_options = {format: :auto}
+  # By default, `format: :auto` serves the best format the browser supports. Use `format: nil` to remove it.
+  # config.default_options = {quality: 80}
 
   # Optional: Remote hosts whose images can be transformed.
   # Not needed for root-relative paths, which are always allowed.

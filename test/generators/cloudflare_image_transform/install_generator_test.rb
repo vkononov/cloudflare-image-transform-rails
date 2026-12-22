@@ -27,6 +27,6 @@ class InstallGeneratorTest < Rails::Generators::TestCase
 
     assert_equal 'www.example.com', configuration.host
     assert_equal %w[card], configuration.presets.keys
-    assert_equal({format: 'auto'}, configuration.default_options)
+    assert_equal({format: 'auto', quality: 80}, configuration.default_options)
   end
 end

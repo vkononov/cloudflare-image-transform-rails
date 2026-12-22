@@ -70,8 +70,10 @@ Supports **Rails 5.0 → latest** and **Ruby 2.6 → latest**, with the full Rai
 With transformations enabled, which is the default outside development and test, this renders:
 
 ```html
-<img width="400" alt="Photo" src="/cdn-cgi/image/fit=cover,width=400/uploads/photo.jpg" />
+<img width="400" alt="Photo" src="/cdn-cgi/image/fit=cover,format=auto,width=400/uploads/photo.jpg" />
 ```
+
+Images are converted to the best format the browser supports, unless you set a `format`.
 
 The source is a root-relative path, an HTTPS URL or an asset name such as `'logo.png'`, which is resolved the way `image_tag` resolves it. Any string without a leading `/` or a scheme is treated as an asset name. When `asset_host` is configured, an asset name resolves to an absolute URL, which must be HTTPS and on a host listed in `allowed_origins`. Otherwise the helper raises `InvalidSourceError` or `OriginNotAllowedError`. Arguments go to one of two places:
 
@@ -130,7 +132,7 @@ Set the settings in `config/initializers/cloudflare_image_transform.rb`, which t
 
 ```ruby
 Cloudflare::Image::Transform.configure do |config|
-  config.default_options = {format: :auto}
+  config.default_options = {quality: 80}
   config.presets = {card: {width: 640, height: 360, fit: :cover}}
 end
 ```
