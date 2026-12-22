@@ -80,6 +80,7 @@ The source is a root-relative path, an HTTPS URL or an asset name such as `'logo
 | Argument | Goes to |
 |----------|---------|
 | `width`, `height`, `fit`, `format`, `quality` and the other [Cloudflare options](https://developers.cloudflare.com/images/optimization/features/) | The transformation URL. `width` and `height` are also set on the tag, so the page does not jump while the image loads |
+| `size:` | `'400x300'` stands for `width: 400, height: 300`, and `'400'` for a square, as with `image_tag`. Passing it with `width` or `height` raises `ArgumentError` |
 | `preset:` | A named set of options, and optionally `widths` and `sizes`. See [Configuration](#configuration) |
 | `widths:` | A list of widths for `srcset`. See [Responsive Images](#responsive-images) |
 | Anything else, such as `alt`, `class`, `loading` and `sizes` | HTML attributes on the tag |
