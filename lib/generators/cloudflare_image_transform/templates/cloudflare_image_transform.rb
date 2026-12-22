@@ -1,6 +1,5 @@
 Cloudflare::Image::Transform.configure do |config|
-  # Makes image URLs absolute on this host, for emails, feeds and anything shown outside your site.
-  # By default, URLs are root-relative, such as /cdn-cgi/image/width=400/photo.jpg.
+  # Your site's host, the only remote host trusted by default.
   # config.host = 'www.example.com'
 
   # Turn transformations on or off.
