@@ -90,7 +90,7 @@ As with `image_tag`, `loading` and `decoding` default to `config.action_view.ima
 
 An SVG source is rendered without transformations, with only `width`, `height` and the HTML attributes, since a vector has no pixels to resize. Its source and options are validated like any other image.
 
-URLs are root-relative by default. With `absolute: true`, they start with `https://` and a host. The host is the `host` setting if you have set one. Otherwise it is the one Rails uses for `image_url`, which is `asset_host` when configured, and the host of the current request in a view. In a mailer there is no request, so set `config.asset_host` in `action_mailer`, or `host` here. Without a host, the helper raises `InvalidOptionError`. Where transformations are off, the path stays as it is.
+URLs are root-relative by default. With `absolute: true`, or `config.absolute = true` for every image, they start with `https://` and a host. A call can pass `absolute: false` to get a relative URL again. The host is the `host` setting if you have set one. Otherwise it is the one Rails uses for `image_url`, which is `asset_host` when configured, and the host of the current request in a view. In a mailer there is no request, so set `config.asset_host` in `action_mailer`, or `host` here. Without a host, the helper raises `InvalidOptionError`. Where transformations are off, the path stays as it is.
 
 ```erb
 <%= cloudflare_image_tag 'logo.png', absolute: true, alt: 'Logo' %>

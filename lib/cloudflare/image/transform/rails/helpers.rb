@@ -15,8 +15,9 @@ module Cloudflare
           # validated. With `rejected_sources` set to `:original`, a source that is not in `allowed_origins`
           # is rendered without transformations. As with `image_tag`, `size: '400x300'` stands for `width` and
           # `height`, and `size: '400'` for a square. It also applies the `loading` and `decoding` defaults
-          # from `config.action_view.image_loading` and `image_decoding`. With `absolute: true` the URLs
-          # include a host, which is `host` from the configuration or else the one `image_url` would use.
+          # from `config.action_view.image_loading` and `image_decoding`. With `absolute: true`, or
+          # `config.absolute`, the URLs include a host, which is `host` from the configuration or else the
+          # one `image_url` would use.
           def cloudflare_image_tag(source, widths: nil, preset: nil, absolute: nil, **options)
             options = with_image_defaults(expand_size(options))
             source = image_path(source) if asset_name?(source)
@@ -48,8 +49,12 @@ module Cloudflare
           end
 
           def absolute_placement(absolute)
-            return {} unless absolute
-            raise Transform::InvalidOptionError, 'absolute must be true or false' unless absolute == true
+            unless [true, false, nil].include?(absolute)
+              raise Transform::InvalidOptionError, 'absolute must be true or false'
+            end
+
+            return {absolute: false} if absolute == false
+            return {} unless absolute || Transform.configuration.absolute
             return {absolute: true} if Transform.configuration.host || !Transform.configuration.enabled
 
             {host: asset_url_host}

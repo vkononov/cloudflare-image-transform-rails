@@ -50,6 +50,19 @@ class HelpersAbsoluteTest < ActionView::TestCase
     assert_equal 'https://cdn.example.com/cdn-cgi/image/format=auto,width=64/a.jpg', attribute(html, 'src')
   end
 
+  def test_the_absolute_setting_makes_every_image_absolute_unless_the_call_says_otherwise
+    skip 'Needs a request in the view test' unless request
+
+    Cloudflare::Image::Transform.configuration.absolute = true
+
+    assert_equal 'https://test.host/cdn-cgi/image/format=auto,width=64/a.jpg',
+                 attribute(cloudflare_image_tag('/a.jpg', width: 64, alt: ''), 'src')
+    assert_equal 'https://test.host/uploads/logo.svg',
+                 attribute(cloudflare_image_tag('/uploads/logo.svg', alt: ''), 'src')
+    assert_equal '/cdn-cgi/image/format=auto,width=64/a.jpg',
+                 attribute(cloudflare_image_tag('/a.jpg', width: 64, absolute: false, alt: ''), 'src')
+  end
+
   def test_absolute_applies_to_an_svg
     Cloudflare::Image::Transform.configuration.host = 'www.example.com'
 
