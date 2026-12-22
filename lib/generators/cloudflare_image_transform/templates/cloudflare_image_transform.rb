@@ -10,6 +10,7 @@ Cloudflare::Image::Transform.configure do |config|
   # Options added to every image. A preset or a call can override them.
   # By default, `{format: :auto}` serves the best format the browser supports.
   # Setting it replaces this default, so keep `format: :auto` when you add options, such as `quality: 80`.
+  # Without a `quality`, Cloudflare uses 85. See https://developers.cloudflare.com/images/optimization/features/
   # config.default_options = {format: :auto}
 
   # Remote hosts whose images can be transformed.
