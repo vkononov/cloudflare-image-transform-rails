@@ -4,6 +4,7 @@ module Cloudflare
       module Rails
         module Helpers
           OPTIONS = Transform::Options::OPTIONS.keys.freeze
+          SIZE = /\A(\d+(?:\.\d+)?)(?:x(\d+(?:\.\d+)?))?\z/.freeze
 
           # Builds an <img> tag. Transformation options such as `fit` and `quality` go to Cloudflare, and the
           # rest become HTML attributes. An asset name such as 'logo.png' is resolved as `image_tag` does.
@@ -11,8 +12,10 @@ module Cloudflare
           # the preset unless the call gives its own, with `auto` in front when the image is lazy. An SVG is
           # rendered without transformations, since a vector has no pixels to resize, but its source is still
           # validated. With `rejected_sources` set to `:original`, a source that is not in `allowed_origins`
-          # is rendered without transformations.
+          # is rendered without transformations. As with `image_tag`, `size: '400x300'` stands for `width` and
+          # `height`, and `size: '400'` for a square.
           def cloudflare_image_tag(source, widths: nil, preset: nil, **options)
+            options = expand_size(options)
             source = image_path(source) if asset_name?(source)
             return plain_image_tag(source, preset, options) if vector?(source)
 
@@ -24,6 +27,18 @@ module Cloudflare
           end
 
           private
+
+          def expand_size(options)
+            return options unless options[:size]
+
+            if options[:width] || options[:height]
+              raise ArgumentError, 'Cannot pass a :size option with a :height or :width option'
+            end
+
+            match = SIZE.match(options[:size].to_s)
+            options = options.except(:size)
+            match ? options.merge(width: match[1], height: match[2] || match[1]) : options
+          end
 
           def transformed_image_tag(source, widths, preset, options)
             transformation = options.slice(*OPTIONS)
