@@ -33,8 +33,7 @@ class HelpersSrcTest < ActionView::TestCase
     {{preset: :card, width: 300} => 300, {preset: :fixed} => 500, {widths: [320]} => 900}.each do |options, expected|
       html = cloudflare_image_tag('/a.jpg', **options)
 
-      assert_equal "/cdn-cgi/image/format=auto,width=#{expected}/a.jpg", attribute(html, 'src'),
-                   "options: #{options.inspect}"
+      assert_equal "/cdn-cgi/image/width=#{expected}/a.jpg", attribute(html, 'src'), "options: #{options.inspect}"
     end
   end
 

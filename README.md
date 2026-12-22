@@ -132,7 +132,7 @@ Set the settings in `config/initializers/cloudflare_image_transform.rb`, which t
 
 ```ruby
 Cloudflare::Image::Transform.configure do |config|
-  config.default_options = {quality: 80}
+  config.default_options = {format: :auto, quality: 80}
   config.presets = {card: {width: 640, height: 360, fit: :cover}}
 end
 ```

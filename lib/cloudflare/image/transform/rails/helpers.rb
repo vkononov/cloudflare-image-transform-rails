@@ -77,7 +77,7 @@ module Cloudflare
 
           def untransformed_url(source)
             configuration = Transform.configuration.dup
-            configuration.default_options = configuration.default_options.transform_values { nil }
+            configuration.default_options = {}
             Transform::Transformer.new(configuration).url(source)
           end
 
