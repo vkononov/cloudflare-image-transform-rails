@@ -83,6 +83,8 @@ The source is a root-relative path, an HTTPS URL or an asset name such as `'logo
 | `widths:` | A list of widths for `srcset`. See [Responsive Images](#responsive-images) |
 | Anything else, such as `alt`, `class`, `loading` and `sizes` | HTML attributes on the tag |
 
+As with `image_tag`, `loading` and `decoding` default to `config.action_view.image_loading` and `config.action_view.image_decoding` (Rails 7.0 and later), and a value in the call wins. An image that ends up lazy also gets `auto` in front of its `sizes`. See [Responsive Images](#responsive-images).
+
 An SVG source is rendered without transformations, with only `width`, `height` and the HTML attributes, since a vector has no pixels to resize. Its source and options are validated like any other image, and `host` applies to root-relative paths.
 
 ## Responsive Images
