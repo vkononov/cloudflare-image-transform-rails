@@ -89,7 +89,7 @@ The source is a root-relative path, an HTTPS URL or an asset name such as `'logo
 
 As with `image_tag`, `loading` and `decoding` default to `config.action_view.image_loading` and `config.action_view.image_decoding` (Rails 7.0 and later), and a value in the call wins. An image that ends up lazy also gets `auto` in front of its `sizes`. See [Responsive Images](#responsive-images).
 
-An SVG source is rendered without transformations, with only `width`, `height` and the HTML attributes, since a vector has no pixels to resize. Its source and options are validated like any other image.
+An SVG source is rendered without transformations, with only `width`, `height` and the HTML attributes, since a vector has no pixels to resize. Its options are validated like any other image, and its source must be a valid HTTPS URL or path, but Cloudflare Sources does not apply to it, since the browser loads an SVG straight from its source.
 
 URLs are root-relative by default. With `absolute: true`, or `config.absolute = true` for every image, they start with `https://` and a host. A call can pass `absolute: false` to get a relative URL again. The host is the `host` setting if you have set one. Otherwise it is the one Rails uses for `image_url`, which is `asset_host` when configured, and the host of the current request in a view. That host must be a Cloudflare zone that serves the same paths with `/cdn-cgi/image` enabled, so set `host` when `asset_host` is a separate CDN such as CloudFront or S3. The request host comes from the client, and the port is dropped, so set `host` in production, especially for pages or fragments that are cached or shared. In a mailer there is no request, so set `config.asset_host` in `action_mailer`, or `host` here. Where transformations are on and no host can be found, the helper raises `InvalidOptionError`. Where they are off, the path stays as it is.
 
@@ -155,6 +155,15 @@ The settings, presets and errors are those of [cloudflare-image-transform](https
 | Setting | Default | Purpose |
 |---------|---------|---------|
 | `enabled` | `false` in development and test, `true` elsewhere | The `/cdn-cgi/image` path only exists on Cloudflare, so local environments keep the original image paths. Set `config.enabled = true` in your initializer to override it, for example on a staging server that runs with `RAILS_ENV=development` or `test` behind Cloudflare |
+
+> [!WARNING]
+> The gem does not restrict which hosts an image can come from. Only the Sources setting in Cloudflare does, so set it to the hosts you trust. If URLs come from user input, validate them yourself as well, because an SVG from any HTTPS host is rendered as it was given.
+
+### Upgrading
+
+* `allowed_origins` and `rejected_sources` are gone. Restrict hosts with Sources in Cloudflare instead.
+* `default_options` is now `image_options`.
+* The gem requires cloudflare-image-transform 0.5.0.
 
 ## Testing
 
