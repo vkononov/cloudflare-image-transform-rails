@@ -12,10 +12,11 @@ Cloudflare::Image::Transform.configure do |config|
   # See https://developers.cloudflare.com/images/optimization/features/ for all options.
   # config.image_options = {format: :auto}
 
-  # Named sets of options for `preset:`. `width` sizes the `src`, and `widths` the `srcset`. For example:
+  # Name a set of options once and reuse it with `preset:`, for example `preset: :card`.
+  # Add `widths` and `sizes` to make the image responsive. For example:
   #   {
   #     thumbnail: {width: 160, height: 160, fit: :cover},
-  #     card: {width: 640, fit: :cover, widths: [320, 640, 960], sizes: '(min-width: 768px) 50vw, 100vw'}
+  #     card: {fit: :cover, widths: [320, 640, 960], sizes: '(min-width: 768px) 50vw, 100vw'}
   #   }
   # config.presets = {}
 end
