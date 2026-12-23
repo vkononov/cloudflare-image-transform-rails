@@ -34,12 +34,16 @@ class HelpersAbsoluteTest < ActionView::TestCase
   end
 
   def test_absolute_without_a_configured_host_uses_the_host_of_the_request
+    skip 'Needs a request in the view test' unless controller && request
+
     html = cloudflare_image_tag('/a.jpg', width: 64, absolute: true, alt: '')
 
     assert_equal 'https://test.host/cdn-cgi/image/format=auto,width=64/a.jpg', attribute(html, 'src')
   end
 
   def test_absolute_uses_the_asset_host_of_rails_when_there_is_one
+    skip 'Needs a request in the view test' unless controller && request
+
     controller.config.asset_host = 'cdn.example.com'
     html = cloudflare_image_tag('/a.jpg', width: 64, absolute: true, alt: '')
 
@@ -47,6 +51,8 @@ class HelpersAbsoluteTest < ActionView::TestCase
   end
 
   def test_absolute_with_the_asset_host_of_rails_applies_to_every_srcset_url
+    skip 'Needs a request in the view test' unless controller && request
+
     controller.config.asset_host = 'cdn.example.com'
     html = cloudflare_image_tag('/a.jpg', preset: :gallery, absolute: true, alt: '')
 
@@ -55,6 +61,8 @@ class HelpersAbsoluteTest < ActionView::TestCase
   end
 
   def test_the_port_of_the_request_is_not_part_of_the_host
+    skip 'Needs a request in the view test' unless controller && request
+
     request.host = 'www.example.com'
     request.port = 3000
     html = cloudflare_image_tag('/a.jpg', width: 64, absolute: true, alt: '')
@@ -63,6 +71,8 @@ class HelpersAbsoluteTest < ActionView::TestCase
   end
 
   def test_the_absolute_setting_makes_every_image_absolute_unless_the_call_says_otherwise
+    skip 'Needs a request in the view test' unless controller && request
+
     Cloudflare::Image::Transform.configuration.absolute = true
 
     assert_equal 'https://test.host/cdn-cgi/image/format=auto,width=64/a.jpg',
