@@ -159,12 +159,6 @@ The settings, presets and errors are those of [cloudflare-image-transform](https
 > [!WARNING]
 > The gem does not restrict which hosts an image can come from. Only the Sources setting in Cloudflare does, so set it to the hosts you trust. If URLs come from user input, validate them yourself as well, because an SVG from any HTTPS host is rendered as it was given.
 
-### Upgrading
-
-* `allowed_origins` and `rejected_sources` are gone. Restrict hosts with Sources in Cloudflare instead.
-* `default_options` is now `image_options`.
-* The gem requires cloudflare-image-transform 0.5.0.
-
 ## Testing
 
 Transformations are off in the test environment, so the images in your tests keep their original paths. To check the transformed images a page produces, include the helper and wrap the request:
