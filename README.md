@@ -83,11 +83,18 @@ The source is a root-relative path, an HTTPS URL or an asset name such as `'logo
 | `size:` | `'400x300'` stands for `width: 400, height: 300`, and `'400'` for a square, as with `image_tag`. Passing it with `width` or `height` raises `ArgumentError` |
 | `preset:` | A named set of options, and optionally `widths` and `sizes`. See [Configuration](#configuration) |
 | `widths:` | A list of widths for `srcset`. See [Responsive Images](#responsive-images) |
+| `absolute:` | `true` makes the URLs absolute, for emails, feeds and anything shown outside your site |
 | Anything else, such as `alt`, `class`, `loading` and `sizes` | HTML attributes on the tag |
 
 As with `image_tag`, `loading` and `decoding` default to `config.action_view.image_loading` and `config.action_view.image_decoding` (Rails 7.0 and later), and a value in the call wins. An image that ends up lazy also gets `auto` in front of its `sizes`. See [Responsive Images](#responsive-images).
 
 An SVG source is rendered without transformations, with only `width`, `height` and the HTML attributes, since a vector has no pixels to resize. Its source and options are validated like any other image.
+
+URLs are root-relative by default. With `absolute: true`, or `config.absolute = true` for every image, they start with `https://` and a host. A call can pass `absolute: false` to get a relative URL again. The host is the `host` setting if you have set one. Otherwise it is the one Rails uses for `image_url`, which is `asset_host` when configured, and the host of the current request in a view. That host must be a Cloudflare zone that serves the same paths with `/cdn-cgi/image` enabled, so set `host` when `asset_host` is a separate CDN such as CloudFront or S3. The request host comes from the client, and the port is dropped, so set `host` in production, especially for pages or fragments that are cached or shared. In a mailer there is no request, so set `config.asset_host` in `action_mailer`, or `host` here. Where transformations are on and no host can be found, the helper raises `InvalidOptionError`. Where they are off, the path stays as it is.
+
+```erb
+<%= cloudflare_image_tag 'logo.png', absolute: true, alt: 'Logo' %>
+```
 
 ## Responsive Images
 
