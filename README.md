@@ -19,7 +19,7 @@ Supports **Rails 5.0 → latest** and **Ruby 2.6 → latest**, with the full Rai
 * **One-line integration**: `<%= cloudflare_image_tag '/uploads/photo.jpg', width: 400 %>` in views, with no other wiring.
 * **Responsive images**: `widths` builds a `srcset`, and a warning in the Rails log reminds you to add `sizes`.
 * **Safe in development**: Transformations are off in development and test, so images keep loading from your own server.
-* **Validated and safe by default**: Options are checked, and remote images are refused unless their host is trusted.
+* **Validated and safe by default**: Options and sources are checked, and Cloudflare transforms only images from your own zone unless you allow more origins.
 * **Lightweight**: No JavaScript, no assets, and no network requests. Cloudflare does the image work.
 
 ## Table of Contents
@@ -75,7 +75,7 @@ With transformations enabled, which is the default outside development and test,
 
 Images are converted to the best format the browser supports, unless you set a `format`.
 
-The source is a root-relative path, an HTTPS URL or an asset name such as `'logo.png'`, which is resolved the way `image_tag` resolves it. Any string without a leading `/` or a scheme is treated as an asset name. When `asset_host` is configured, an asset name resolves to an absolute URL, which must be HTTPS and on a host listed in `allowed_origins`. Otherwise the helper raises `InvalidSourceError` or `OriginNotAllowedError`. Arguments go to one of two places:
+The source is a root-relative path, an HTTPS URL or an asset name such as `'logo.png'`, which is resolved the way `image_tag` resolves it. Any string without a leading `/` or a scheme is treated as an asset name. When `asset_host` is configured, an asset name resolves to an absolute URL, which must be HTTPS and on a host that [Sources](https://developers.cloudflare.com/images/optimization/transformations/sources/) allows in Cloudflare. A source that is not valid makes the helper raise `InvalidSourceError`. Arguments go to one of two places:
 
 | Argument | Goes to |
 |----------|---------|
@@ -105,7 +105,7 @@ Pass `widths` to get a `srcset`, and always pass `sizes` with it. Without `sizes
                          sizes: '(min-width: 960px) 640px, 100vw', alt: 'Photo' %>
 ```
 
-* **`width`** sizes the `src`, which browsers without `srcset` support use. Without a `width`, here, in the preset, or in `default_options`, the `src` gets the middle one of the `widths` (the larger of the two middle ones when there is an even number).
+* **`width`** sizes the `src`, which browsers without `srcset` support use. Without a `width`, here, in the preset, or in `image_options`, the `src` gets the middle one of the `widths` (the larger of the two middle ones when there is an even number).
 * **High-density screens**: Include widths for 2x and 3x screens. The `1280` above is for the 640 pixel slot on a 2x screen.
 * **Cropped images**: With both `width` and `height`, the height scales with each candidate, so every candidate has the same proportions.
 
@@ -140,7 +140,7 @@ Set the settings in `config/initializers/cloudflare_image_transform.rb`, which t
 
 ```ruby
 Cloudflare::Image::Transform.configure do |config|
-  config.default_options = {format: :auto, quality: 80}
+  config.image_options = {format: :auto, quality: 80}
   config.presets = {card: {width: 640, height: 360, fit: :cover}}
 end
 ```
@@ -149,15 +149,14 @@ end
 <%= cloudflare_image_tag '/uploads/photo.jpg', preset: :card, alt: 'Photo' %>
 ```
 
-The settings, presets, trusted origins and errors are those of [cloudflare-image-transform](https://github.com/vkononov/cloudflare-image-transform#configuration). This gem changes the default of one setting and adds another:
+The settings, presets and errors are those of [cloudflare-image-transform](https://github.com/vkononov/cloudflare-image-transform#configuration). This gem changes the default of one setting:
 
 | Setting | Default | Purpose |
 |---------|---------|---------|
 | `enabled` | `false` in development and test, `true` elsewhere | The `/cdn-cgi/image` path only exists on Cloudflare, so local environments keep the original image paths. Set `config.enabled = true` in your initializer to override it, for example on a staging server that runs with `RAILS_ENV=development` or `test` behind Cloudflare |
-| `rejected_sources` | `:raise` | What the helper does when a source is not in `allowed_origins`, by host or path prefix. `:raise` raises the error. `:original` renders the image as it was given, without transformations, but only for a source that is not in `allowed_origins`. Other source errors, such as an `http://` URL or credentials, still raise, as do unknown presets and invalid transformation options such as an unknown `fit`. Use it when sources come from content you do not control, such as Markdown |
 
 > [!WARNING]
-> Remote images are refused unless their host is trusted, and with `rejected_sources = :original` they are shown as they were given. If you pass user-supplied URLs to the helper, read [Trusted Origins](https://github.com/vkononov/cloudflare-image-transform#trusted-origins) first.
+> If you allow origins in Cloudflare and pass user-supplied URLs to the helper, read [Remote Sources](https://github.com/vkononov/cloudflare-image-transform#remote-sources) first.
 
 ## Testing
 

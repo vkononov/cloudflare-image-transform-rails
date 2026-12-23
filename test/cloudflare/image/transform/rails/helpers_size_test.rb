@@ -57,15 +57,6 @@ class HelpersSizeTest < ActionView::TestCase
     assert_nil attribute(html, 'width')
   end
 
-  def test_size_applies_to_a_rejected_source_shown_as_the_original
-    Cloudflare::Image::Transform.configuration.rejected_sources = :original
-    html = cloudflare_image_tag('https://evil.example.net/a.jpg', size: '400x300', alt: '')
-
-    assert_equal 'https://evil.example.net/a.jpg', attribute(html, 'src')
-    assert_equal %w[400 300], [attribute(html, 'width'), attribute(html, 'height')]
-    assert_nil attribute(html, 'size')
-  end
-
   def test_size_cannot_be_combined_with_width_or_height
     [{width: 100}, {height: 100}].each do |dimension|
       error = assert_raises(ArgumentError) { cloudflare_image_tag('/a.jpg', size: '400x300', **dimension) }
