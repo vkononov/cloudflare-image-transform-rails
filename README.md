@@ -19,7 +19,7 @@ Supports **Rails 5.0 → latest** and **Ruby 2.6 → latest**, with the full Rai
 * **One-line integration**: `<%= cloudflare_image_tag '/uploads/photo.jpg', width: 400 %>` in views, with no other wiring.
 * **Responsive images**: `widths` builds a `srcset`, and a warning in the Rails log reminds you to add `sizes`.
 * **Safe in development**: Transformations are off in development and test, so images keep loading from your own server.
-* **Validated and safe by default**: Options and sources are checked, and Cloudflare transforms only images from your own zone unless you allow more origins.
+* **Validated**: A misspelled option or an out-of-range value raises an error right away, not a broken image in production.
 * **Lightweight**: No JavaScript, no assets, and no network requests. Cloudflare does the image work.
 
 ## Table of Contents
