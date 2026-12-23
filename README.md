@@ -155,9 +155,6 @@ The settings, presets and errors are those of [cloudflare-image-transform](https
 |---------|---------|---------|
 | `enabled` | `false` in development and test, `true` elsewhere | The `/cdn-cgi/image` path only exists on Cloudflare, so local environments keep the original image paths. Set `config.enabled = true` in your initializer to override it, for example on a staging server that runs with `RAILS_ENV=development` or `test` behind Cloudflare |
 
-> [!WARNING]
-> If you allow origins in Cloudflare and pass user-supplied URLs to the helper, read [Remote Sources](https://github.com/vkononov/cloudflare-image-transform#remote-sources) first.
-
 ## Testing
 
 Transformations are off in the test environment, so the images in your tests keep their original paths. To check the transformed images a page produces, include the helper and wrap the request:
