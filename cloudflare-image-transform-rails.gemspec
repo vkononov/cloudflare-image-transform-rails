@@ -7,7 +7,7 @@ Gem::Specification.new do |spec|
   spec.email = ['vadim@konoson.com']
 
   spec.summary = 'Cloudflare Image Transformations for Rails with a view helper and responsive srcset'
-  spec.description = 'Cloudflare Image Transformations for Ruby on Rails. An image tag helper that serves resized, ' \
+  spec.description = 'Cloudflare Image Transformations for Rails. An image tag helper that serves resized, ' \
                      'responsive images in the best format, with sensible defaults for development and test.'
   spec.homepage = 'https://github.com/vkononov/cloudflare-image-transform-rails'
   spec.license = 'MIT'
