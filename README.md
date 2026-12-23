@@ -7,7 +7,7 @@
 [![Lint](https://img.shields.io/github/actions/workflow/status/vkononov/cloudflare-image-transform-rails/lint.yml?branch=main&label=Lint&logo=github)](https://github.com/vkononov/cloudflare-image-transform-rails/actions/workflows/lint.yml)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/license/MIT)
 
-Cloudflare Image Transformations for Ruby on Rails. One view helper builds the `<img>` tag, with validated options and responsive `srcset` support. Built on [cloudflare-image-transform](https://github.com/vkononov/cloudflare-image-transform).
+Cloudflare Image Transformations for Ruby on Rails. One view helper builds the `<img>` tag, with responsive `srcset` support and the best format by default. Built on [cloudflare-image-transform](https://github.com/vkononov/cloudflare-image-transform).
 
 Supports **Rails 5.0 → latest** and **Ruby 2.6 → latest**, with the full Rails/Ruby matrix tested daily in CI.
 
