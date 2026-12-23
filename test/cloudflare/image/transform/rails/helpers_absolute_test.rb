@@ -34,25 +34,35 @@ class HelpersAbsoluteTest < ActionView::TestCase
   end
 
   def test_absolute_without_a_configured_host_uses_the_host_of_the_request
-    skip 'Needs a request in the view test' unless request
-
     html = cloudflare_image_tag('/a.jpg', width: 64, absolute: true, alt: '')
 
     assert_equal 'https://test.host/cdn-cgi/image/format=auto,width=64/a.jpg', attribute(html, 'src')
   end
 
   def test_absolute_uses_the_asset_host_of_rails_when_there_is_one
-    skip 'Needs a request in the view test' unless controller && request
-
     controller.config.asset_host = 'cdn.example.com'
     html = cloudflare_image_tag('/a.jpg', width: 64, absolute: true, alt: '')
 
     assert_equal 'https://cdn.example.com/cdn-cgi/image/format=auto,width=64/a.jpg', attribute(html, 'src')
   end
 
-  def test_the_absolute_setting_makes_every_image_absolute_unless_the_call_says_otherwise
-    skip 'Needs a request in the view test' unless request
+  def test_absolute_with_the_asset_host_of_rails_applies_to_every_srcset_url
+    controller.config.asset_host = 'cdn.example.com'
+    html = cloudflare_image_tag('/a.jpg', preset: :gallery, absolute: true, alt: '')
 
+    assert_equal 'https://cdn.example.com/cdn-cgi/image/format=auto,width=320/a.jpg 320w, ' \
+                 'https://cdn.example.com/cdn-cgi/image/format=auto,width=640/a.jpg 640w', attribute(html, 'srcset')
+  end
+
+  def test_the_port_of_the_request_is_not_part_of_the_host
+    request.host = 'www.example.com'
+    request.port = 3000
+    html = cloudflare_image_tag('/a.jpg', width: 64, absolute: true, alt: '')
+
+    assert_equal 'https://www.example.com/cdn-cgi/image/format=auto,width=64/a.jpg', attribute(html, 'src')
+  end
+
+  def test_the_absolute_setting_makes_every_image_absolute_unless_the_call_says_otherwise
     Cloudflare::Image::Transform.configuration.absolute = true
 
     assert_equal 'https://test.host/cdn-cgi/image/format=auto,width=64/a.jpg',
@@ -68,6 +78,10 @@ class HelpersAbsoluteTest < ActionView::TestCase
 
     assert_equal 'https://www.example.com/uploads/logo.svg',
                  attribute(cloudflare_image_tag('/uploads/logo.svg', absolute: true, alt: ''), 'src')
+  end
+
+  def test_absolute_must_be_true_or_false
+    assert_raises(Cloudflare::Image::Transform::InvalidOptionError) { cloudflare_image_tag('/a.jpg', absolute: 'yes') }
   end
 
   def test_absolute_without_any_host_raises
