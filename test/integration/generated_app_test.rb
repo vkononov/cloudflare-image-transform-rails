@@ -89,9 +89,9 @@ class GeneratedAppTest < Minitest::Test
     status, html = render('production')
 
     assert_equal '200', status
-    assert_equal '/cdn-cgi/image/width=640/uploads/photo.jpg', attribute(html, 'src')
-    assert_equal '/cdn-cgi/image/width=320/uploads/photo.jpg 320w, /cdn-cgi/image/width=640/uploads/photo.jpg 640w',
-                 attribute(html, 'srcset')
+    assert_equal '/cdn-cgi/image/format=auto,width=640/uploads/photo.jpg', attribute(html, 'src')
+    assert_equal '/cdn-cgi/image/format=auto,width=320/uploads/photo.jpg 320w, ' \
+                 '/cdn-cgi/image/format=auto,width=640/uploads/photo.jpg 640w', attribute(html, 'srcset')
   end
 
   private

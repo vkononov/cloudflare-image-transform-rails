@@ -34,7 +34,7 @@ class RailtieTest < Minitest::Test
   end
 
   def test_images_are_transformed_in_other_environments
-    assert_equal '/cdn-cgi/image/width=400/photo.jpg', boot('production').first
+    assert_equal '/cdn-cgi/image/format=auto,width=400/photo.jpg', boot('production').first
   end
 
   def test_views_can_use_the_image_tag_helper
@@ -44,7 +44,7 @@ class RailtieTest < Minitest::Test
   def test_an_initializer_can_override_the_default
     override = 'Cloudflare::Image::Transform.configure { |config| config.enabled = true }'
 
-    assert_equal '/cdn-cgi/image/width=400/photo.jpg', boot('development', override).first
+    assert_equal '/cdn-cgi/image/format=auto,width=400/photo.jpg', boot('development', override).first
   end
 
   private

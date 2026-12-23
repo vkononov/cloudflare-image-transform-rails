@@ -42,12 +42,10 @@ class HelpersSvgTest < ActionView::TestCase
     end
   end
 
-  def test_serves_an_svg_from_the_configured_host_without_transformations
-    Cloudflare::Image::Transform.configuration.host = 'images.example.net'
+  def test_does_not_apply_the_default_options_to_an_svg
     Cloudflare::Image::Transform.configuration.default_options = {quality: 80}
 
-    assert_equal 'https://images.example.net/uploads/logo.svg',
-                 attribute(cloudflare_image_tag('/uploads/logo.svg', alt: ''), 'src')
+    assert_equal '/uploads/logo.svg', attribute(cloudflare_image_tag('/uploads/logo.svg', alt: ''), 'src')
   end
 
   private

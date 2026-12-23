@@ -19,10 +19,12 @@ class HelpersSrcTest < ActionView::TestCase
     {[320, 640] => 640, [320, 480, 640] => 480, [1080, 320, 720, 480] => 720}.each do |widths, expected|
       html = cloudflare_image_tag('/a.jpg', widths: widths, sizes: '100vw', alt: '')
 
-      assert_equal "/cdn-cgi/image/width=#{expected}/a.jpg", attribute(html, 'src'), "widths: #{widths.inspect}"
+      assert_equal "/cdn-cgi/image/format=auto,width=#{expected}/a.jpg", attribute(html, 'src'),
+                   "widths: #{widths.inspect}"
       assert_nil attribute(html, 'width'), "widths: #{widths.inspect}"
     end
-    assert_equal '/cdn-cgi/image/width=720/a.jpg', attribute(cloudflare_image_tag('/a.jpg', preset: :card), 'src')
+    assert_equal '/cdn-cgi/image/format=auto,width=720/a.jpg',
+                 attribute(cloudflare_image_tag('/a.jpg', preset: :card), 'src')
   end
 
   def test_src_keeps_a_width_from_the_call_the_preset_or_the_default_options
@@ -36,7 +38,8 @@ class HelpersSrcTest < ActionView::TestCase
   end
 
   def test_src_has_no_width_without_widths
-    assert_equal '/cdn-cgi/image/fit=cover/a.jpg', attribute(cloudflare_image_tag('/a.jpg', fit: :cover), 'src')
+    assert_equal '/cdn-cgi/image/fit=cover,format=auto/a.jpg',
+                 attribute(cloudflare_image_tag('/a.jpg', fit: :cover), 'src')
   end
 
   private
