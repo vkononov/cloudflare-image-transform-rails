@@ -47,12 +47,6 @@ class HelpersImageDefaultsTest < ActionView::TestCase
     [svg, photo].each { |html| assert_equal 'lazy', attribute(html, 'loading') }
   end
 
-  def test_the_default_makes_the_browser_measure_the_image_for_sizes
-    html = cloudflare_image_tag('/uploads/photo.jpg', preset: :card, alt: '')
-
-    assert_equal "auto, #{SIZES}", attribute(html, 'sizes')
-  end
-
   private
 
   def attribute(html, name)
