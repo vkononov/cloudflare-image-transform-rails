@@ -23,7 +23,7 @@ class HelpersTest < ActionView::TestCase
   def test_sends_transformation_options_to_cloudflare_and_keeps_the_rest_as_html_attributes
     html = cloudflare_image_tag('/uploads/photo.jpg', width: 400, fit: :cover, alt: 'Photo', class: 'hero')
 
-    assert_equal '/cdn-cgi/image/fit=cover,width=400/uploads/photo.jpg', attribute(html, 'src')
+    assert_equal '/cdn-cgi/image/fit=cover,format=auto,width=400/uploads/photo.jpg', attribute(html, 'src')
     assert_equal '400', attribute(html, 'width')
     assert_equal 'Photo', attribute(html, 'alt')
     assert_equal 'hero', attribute(html, 'class')
@@ -33,9 +33,9 @@ class HelpersTest < ActionView::TestCase
   def test_builds_a_srcset_from_widths
     html = cloudflare_image_tag('/uploads/photo.jpg', widths: [320, 640], width: 640, sizes: '100vw', alt: '')
 
-    assert_equal '/cdn-cgi/image/width=640/uploads/photo.jpg', attribute(html, 'src')
-    assert_equal '/cdn-cgi/image/width=320/uploads/photo.jpg 320w, /cdn-cgi/image/width=640/uploads/photo.jpg 640w',
-                 attribute(html, 'srcset')
+    assert_equal '/cdn-cgi/image/format=auto,width=640/uploads/photo.jpg', attribute(html, 'src')
+    assert_equal '/cdn-cgi/image/format=auto,width=320/uploads/photo.jpg 320w, ' \
+                 '/cdn-cgi/image/format=auto,width=640/uploads/photo.jpg 640w', attribute(html, 'srcset')
     assert_equal '100vw', attribute(html, 'sizes')
     assert_empty @log.string
   end
@@ -50,15 +50,16 @@ class HelpersTest < ActionView::TestCase
   def test_uses_a_preset_for_the_url_and_every_srcset_candidate
     html = cloudflare_image_tag('/uploads/photo.jpg', preset: :card, widths: [320, 640], sizes: '100vw', alt: '')
 
-    assert_equal '/cdn-cgi/image/fit=cover,height=360,width=640/uploads/photo.jpg', attribute(html, 'src')
-    assert_includes attribute(html, 'srcset'), '/cdn-cgi/image/fit=cover,height=180,width=320/uploads/photo.jpg 320w'
+    assert_equal '/cdn-cgi/image/fit=cover,format=auto,height=360,width=640/uploads/photo.jpg', attribute(html, 'src')
+    assert_includes attribute(html, 'srcset'),
+                    '/cdn-cgi/image/fit=cover,format=auto,height=180,width=320/uploads/photo.jpg 320w'
   end
 
   def test_takes_widths_and_sizes_from_the_preset
     html = cloudflare_image_tag('/uploads/photo.jpg', preset: :gallery, alt: '')
 
-    assert_equal '/cdn-cgi/image/fit=cover,width=320/uploads/photo.jpg 320w, ' \
-                 '/cdn-cgi/image/fit=cover,width=640/uploads/photo.jpg 640w', attribute(html, 'srcset')
+    assert_equal '/cdn-cgi/image/fit=cover,format=auto,width=320/uploads/photo.jpg 320w, ' \
+                 '/cdn-cgi/image/fit=cover,format=auto,width=640/uploads/photo.jpg 640w', attribute(html, 'srcset')
     assert_equal '(min-width: 768px) 50vw, 100vw', attribute(html, 'sizes')
     assert_nil attribute(html, 'widths')
     assert_empty @log.string
@@ -67,7 +68,7 @@ class HelpersTest < ActionView::TestCase
   def test_widths_and_sizes_in_the_call_replace_the_preset_values
     html = cloudflare_image_tag('/uploads/photo.jpg', preset: :gallery, widths: [100], sizes: '50px', alt: '')
 
-    assert_equal '/cdn-cgi/image/fit=cover,width=100/uploads/photo.jpg 100w', attribute(html, 'srcset')
+    assert_equal '/cdn-cgi/image/fit=cover,format=auto,width=100/uploads/photo.jpg 100w', attribute(html, 'srcset')
     assert_equal '50px', attribute(html, 'sizes')
   end
 
@@ -89,20 +90,13 @@ class HelpersTest < ActionView::TestCase
   end
 
   def test_resolves_an_asset_name_through_the_asset_helpers
-    Cloudflare::Image::Transform.configuration.allowed_origins = ['cdn.example.net']
     ActionController::Base.asset_host = 'https://cdn.example.net'
 
     html = cloudflare_image_tag('logo.png', width: 64, alt: '')
 
-    assert_equal '/cdn-cgi/image/width=64/https://cdn.example.net/images/logo.png', attribute(html, 'src')
+    assert_equal '/cdn-cgi/image/format=auto,width=64/https://cdn.example.net/images/logo.png', attribute(html, 'src')
   ensure
     ActionController::Base.asset_host = nil
-  end
-
-  def test_rejects_an_untrusted_remote_source
-    assert_raises(Cloudflare::Image::Transform::OriginNotAllowedError) do
-      cloudflare_image_tag('https://evil.example.net/photo.jpg', width: 400, alt: '')
-    end
   end
 
   def test_rejects_an_invalid_transformation_option

@@ -1,20 +1,22 @@
 Cloudflare::Image::Transform.configure do |config|
-  # Return absolute URLs on this host, for emails, feeds, and anything shown outside your site.
-  # config.host = 'www.example.com'
+  # Turn transformations on or off. Local environments keep the original image paths.
+  # config.enabled = !(Rails.env.development? || Rails.env.test?)
 
-  # Transformations are off in development and test, and on everywhere else.
-  # config.enabled = true
+  # Your site's host, such as 'www.example.com'. Used for absolute URLs, such as in emails and feeds.
+  # config.host = nil
 
-  # Options added to every image.
-  # config.default_options = {format: :auto}
+  # Make every image URL absolute, not only those with `absolute: true`.
+  # config.absolute = false
 
-  # Remote hosts to build URLs for. Setting a list replaces the default, which trusts only `host`.
-  # Root-relative paths are always allowed. Also restrict Sources in Cloudflare, since anyone can type a URL by hand.
-  # config.allowed_origins = ['img.example.net/uploads', '*.example.org']
+  # Options added to every image. Without a `quality`, Cloudflare uses 85.
+  # See https://developers.cloudflare.com/images/optimization/features/ for all options.
+  # config.image_options = {format: :auto}
 
-  # Render the image as it was given, instead of raising, when a source is not in allowed_origins.
-  # config.rejected_sources = :original
-
-  # Named sets of options, picked with `preset:`. A preset can also hold the `widths` and `sizes` of a responsive image.
-  # config.presets = {card: {width: 640, fit: :cover, widths: [320, 640, 960], sizes: '(min-width: 768px) 50vw, 100vw'}}
+  # Name a set of options once and reuse it with `preset:`, for example `preset: :card`.
+  # Add `widths` and `sizes` to make the image responsive. For example:
+  #   {
+  #     thumbnail: {width: 160, height: 160, fit: :cover},
+  #     card: {fit: :cover, widths: [320, 640, 960], sizes: '(min-width: 768px) 50vw, 100vw'}
+  #   }
+  # config.presets = {}
 end

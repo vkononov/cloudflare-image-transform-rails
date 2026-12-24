@@ -14,7 +14,7 @@ class TestHelperTest < Minitest::Test
   def test_turns_transformations_on_for_the_block_only
     inside = with_transformations { Cloudflare::Image::Transform.url('/a.jpg', width: 10) }
 
-    assert_equal '/cdn-cgi/image/width=10/a.jpg', inside
+    assert_equal '/cdn-cgi/image/format=auto,width=10/a.jpg', inside
     assert_equal '/a.jpg', Cloudflare::Image::Transform.url('/a.jpg', width: 10)
   end
 

@@ -16,7 +16,6 @@ class HelpersSvgTest < ActionView::TestCase
   end
 
   def test_renders_an_svg_as_it_is
-    Cloudflare::Image::Transform.configuration.allowed_origins = ['cdn.example.net']
     ['/uploads/logo.svg', '/uploads/LOGO.SVG?v=2', 'https://cdn.example.net/logo.svg'].each do |source|
       html = cloudflare_image_tag(source, preset: :gallery, widths: [48, 96], width: 48, fit: :cover, sizes: '48px',
                                           alt: 'Logo')
@@ -28,7 +27,7 @@ class HelpersSvgTest < ActionView::TestCase
   end
 
   def test_validates_an_svg_source_like_any_other
-    ['https://evil.example.net/x.svg', 'http://cdn.example.net/x.svg', '//cdn.example.net/x.svg'].each do |source|
+    ['http://cdn.example.net/x.svg', '//cdn.example.net/x.svg', 'https://user@cdn.example.net/x.svg'].each do |source|
       assert_raises(Cloudflare::Image::Transform::Error) { cloudflare_image_tag(source, alt: '') }
     end
   end
@@ -42,12 +41,10 @@ class HelpersSvgTest < ActionView::TestCase
     end
   end
 
-  def test_serves_an_svg_from_the_configured_host_without_transformations
-    Cloudflare::Image::Transform.configuration.host = 'images.example.net'
-    Cloudflare::Image::Transform.configuration.default_options = {quality: 80}
+  def test_does_not_apply_the_image_options_to_an_svg
+    Cloudflare::Image::Transform.configuration.image_options = {quality: 80}
 
-    assert_equal 'https://images.example.net/uploads/logo.svg',
-                 attribute(cloudflare_image_tag('/uploads/logo.svg', alt: ''), 'src')
+    assert_equal '/uploads/logo.svg', attribute(cloudflare_image_tag('/uploads/logo.svg', alt: ''), 'src')
   end
 
   private

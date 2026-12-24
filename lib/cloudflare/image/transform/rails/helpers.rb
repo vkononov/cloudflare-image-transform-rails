@@ -4,29 +4,72 @@ module Cloudflare
       module Rails
         module Helpers
           OPTIONS = Transform::Options::OPTIONS.keys.freeze
+          IMAGE_DEFAULTS = {loading: :image_loading, decoding: :image_decoding}.freeze
+          SIZE = /\A(\d+)(?:x(\d+))?\z/.freeze
 
-          # Builds an <img> tag. Transformation options such as `fit` and `quality` go to Cloudflare, and the
-          # rest become HTML attributes. An asset name such as 'logo.png' is resolved as `image_tag` does.
-          # With `widths`, from the call or the preset, the tag also gets a `srcset`, and `sizes` comes from
-          # the preset unless the call gives its own, with `auto` in front when the image is lazy. An SVG is
-          # rendered without transformations, since a vector has no pixels to resize, but its source is still
-          # validated. With `rejected_sources` set to `:original`, a source that is not in `allowed_origins`
-          # is rendered without transformations.
-          def cloudflare_image_tag(source, widths: nil, preset: nil, **options)
+          # Builds an <img> tag. Transformation options such as `fit` and `quality` go to Cloudflare, and the rest
+          # become HTML attributes. An asset name such as 'logo.png' is resolved as `image_tag` does. With `widths`,
+          # from the call or the preset, the tag also gets a `srcset`, and `sizes` comes from the preset unless the
+          # call gives its own, with `auto` in front when the image is lazy. An SVG is rendered without
+          # transformations, since a vector has no pixels to resize. Its source must be a valid HTTPS URL or path,
+          # but its host is not checked against Cloudflare Sources. As with `image_tag`, `size: '400x300'` stands for
+          # `width` and `height`, and `size: '400'` for a square. It also applies the `loading` and `decoding`
+          # defaults from `config.action_view.image_loading` and `image_decoding`. With `absolute: true`, or
+          # `config.absolute`, the URLs include a host, which is `host` from the configuration or else the one
+          # `image_url` would use.
+          def cloudflare_image_tag(source, widths: nil, preset: nil, absolute: nil, **options)
+            options = with_image_defaults(expand_size(options))
             source = image_path(source) if asset_name?(source)
-            return plain_image_tag(source, preset, options) if vector?(source)
-
-            transformed_image_tag(source, widths, preset, options)
-          rescue Transform::OriginNotAllowedError
-            raise unless Transform.configuration.rejected_sources == :original
-
-            tag(:img, html_attributes(options).merge(src: Transform::Source.new(source).url))
+            build_image_tag(source, widths, preset, options, absolute_placement(absolute))
           end
 
           private
 
-          def transformed_image_tag(source, widths, preset, options)
-            transformation = options.slice(*OPTIONS)
+          def expand_size(options)
+            return options unless options[:size]
+
+            if options[:width] || options[:height]
+              raise ArgumentError, 'Cannot pass a :size option with a :height or :width option'
+            end
+
+            match = SIZE.match(options[:size].to_s)
+            options = options.except(:size)
+            match ? options.merge(width: match[1], height: match[2] || match[1]) : options
+          end
+
+          def build_image_tag(source, widths, preset, options, place)
+            return plain_image_tag(source, preset, options, place) if vector?(source)
+
+            transformed_image_tag(source, widths, preset, options, place)
+          end
+
+          def absolute_placement(absolute)
+            unless [true, false, nil].include?(absolute)
+              raise Transform::InvalidOptionError, 'absolute must be true or false'
+            end
+
+            return {absolute: false} if absolute == false
+            return {} unless absolute || Transform.configuration.absolute
+            return {absolute: true} if Transform.configuration.host || !Transform.configuration.enabled
+
+            {host: asset_url_host}
+          end
+
+          def asset_url_host
+            URI.parse(image_url('/')).host ||
+              raise(Transform::InvalidOptionError,
+                    'absolute needs a host. Set host in the configuration or asset_host in Rails')
+          end
+
+          def with_image_defaults(options)
+            IMAGE_DEFAULTS.each_with_object(options.dup) do |(attribute, setting), result|
+              value = public_send(setting) if respond_to?(setting)
+              result[attribute] ||= value if value
+            end
+          end
+
+          def transformed_image_tag(source, widths, preset, options, place)
+            transformation = options.slice(*OPTIONS).merge(place)
             attributes = {width: options[:width], height: options[:height]}.compact.merge(options.except(*OPTIONS))
             attributes[:src] = Transform.url(source, preset: preset, **source_options(transformation, preset, widths))
             add_srcset(attributes, source, widths, preset, transformation)
@@ -40,7 +83,7 @@ module Cloudflare
             widths ||= definition[:widths]
             return transformation unless widths
 
-            inherited = Transform.configuration.default_options.merge(definition)
+            inherited = Transform.configuration.image_options.merge(definition)
             return transformation if transformation.fetch(:width) { inherited[:width] }
 
             sorted = Transform::Options.widths(widths)
@@ -59,16 +102,16 @@ module Cloudflare
             source.is_a?(String) && source.split(/[?#]/, 2).first.to_s.match?(/\.svg\z/i)
           end
 
-          def plain_image_tag(source, preset, options)
+          def plain_image_tag(source, preset, options, place)
             Transform.preset(preset) if preset
             Transform::Options.normalize(options.slice(*OPTIONS))
-            tag(:img, html_attributes(options).merge(src: untransformed_url(source)))
+            tag(:img, html_attributes(options).merge(src: untransformed_url(source, place)))
           end
 
-          def untransformed_url(source)
+          def untransformed_url(source, place)
             configuration = Transform.configuration.dup
-            configuration.default_options = {}
-            Transform::Transformer.new(configuration).url(source)
+            configuration.image_options = {}
+            Transform::Transformer.new(configuration).url(source, **place)
           end
 
           def add_srcset(attributes, source, widths, preset, transformation)
