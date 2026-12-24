@@ -17,23 +17,15 @@ class HelpersSizesTest < ActionView::TestCase
     Cloudflare::Image::Transform.configuration = nil
   end
 
-  def test_lazy_images_let_the_browser_measure_them_and_keep_the_sizes_as_a_fallback
-    ['lazy', :lazy].each do |loading|
-      html = cloudflare_image_tag('/uploads/photo.jpg', preset: :card, loading: loading, alt: '')
-
-      assert_equal "auto, #{SIZES}", attribute(html, 'sizes')
-    end
-    html = cloudflare_image_tag('/uploads/photo.jpg', preset: :card, sizes: '50px', loading: 'lazy', alt: '')
-
-    assert_equal 'auto, 50px', attribute(html, 'sizes')
-  end
-
-  def test_images_that_load_right_away_keep_their_sizes
-    [{}, {loading: 'eager'}, {fetchpriority: 'high'}].each do |attributes|
+  def test_sizes_are_written_as_given_whatever_the_loading
+    [{}, {loading: 'lazy'}, {loading: 'eager'}, {fetchpriority: 'high'}].each do |attributes|
       html = cloudflare_image_tag('/uploads/photo.jpg', preset: :card, alt: '', **attributes)
 
       assert_equal SIZES, attribute(html, 'sizes')
     end
+    html = cloudflare_image_tag('/uploads/photo.jpg', preset: :card, sizes: '50px', loading: 'lazy', alt: '')
+
+    assert_equal '50px', attribute(html, 'sizes')
   end
 
   def test_no_sizes_are_written_when_no_srcset_is_built

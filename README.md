@@ -87,7 +87,7 @@ The source is a root-relative path, an HTTPS URL or an asset name such as `'logo
 | `absolute:` | `true` makes the URLs absolute, for emails, feeds and anything shown outside your site |
 | Anything else, such as `alt`, `class`, `loading` and `sizes` | HTML attributes on the tag |
 
-As with `image_tag`, `loading` and `decoding` default to `config.action_view.image_loading` and `config.action_view.image_decoding` (Rails 7.0 and later), and a value in the call wins. An image that ends up lazy also gets `auto` in front of its `sizes`. See [Responsive Images](#responsive-images).
+As with `image_tag`, `loading` and `decoding` default to `config.action_view.image_loading` and `config.action_view.image_decoding` (Rails 7.0 and later), and a value in the call wins.
 
 An SVG source is rendered without transformations, with only `width`, `height` and the HTML attributes, since a vector has no pixels to resize. Its options are validated like any other image, and its source must be a valid HTTPS URL or path, but Cloudflare Sources does not apply to it, since the browser loads an SVG straight from its source.
 
@@ -129,7 +129,7 @@ config.presets = {
                          sizes: '(min-width: 1024px) 33vw, 100vw', alt: 'Photo' %>
 ```
 
-With `loading: 'lazy'`, the helper writes `sizes="auto, ..."`. Browsers that support `auto` use the width the image has on the page, and the others use your `sizes`. Images that load right away keep your `sizes` as they are. When no `srcset` is built, as in development and test, the tag has no `sizes`.
+The helper writes `sizes` exactly as given. When no `srcset` is built, as in development and test, the tag has no `sizes`.
 
 Write `sizes` in `px`, `vw` and `calc`, not `rem`, which does not follow a font size that your CSS sets on `html`.
 
