@@ -17,16 +17,44 @@ class InstallGeneratorTest < Rails::Generators::TestCase
     assert_equal({}, Cloudflare::Image::Transform.configuration.presets)
   end
 
-  def test_every_example_in_the_initializer_is_accepted_by_the_gem
+  def test_the_commented_settings_are_the_defaults
     run_generator
-    path = File.join(destination_root, INITIALIZER)
-    File.write(path, File.read(path).gsub(/^  # (config\.)/, '  \1'))
-    load path
+    load initializer
+    defaults = settings
+    uncomment_settings
+    load initializer
 
+    assert_equal defaults, settings
+    refute Cloudflare::Image::Transform.configuration.enabled
+  end
+
+  def test_the_examples_in_the_initializer_are_accepted_by_the_gem
+    run_generator
+    File.write(File.join(destination_root, 'examples.rb'), example_assignment)
+    load File.join(destination_root, 'examples.rb')
+
+    assert_equal %w[thumbnail card], Cloudflare::Image::Transform.configuration.presets.keys
+  end
+
+  private
+
+  def initializer
+    File.join(destination_root, INITIALIZER)
+  end
+
+  def uncomment_settings
+    File.write(initializer, File.read(initializer).gsub(/^  # (config\.)/, '  \1'))
+  end
+
+  def example_assignment
+    example = File.read(initializer)[/(?:^  #   .*\n)+/].gsub(/^  #   /, '')
+    "Cloudflare::Image::Transform.configure do |config|\n  config.presets = #{example}end\n"
+  end
+
+  def settings
     configuration = Cloudflare::Image::Transform.configuration
-
-    assert_equal 'www.example.com', configuration.host
-    assert_equal %w[card], configuration.presets.keys
-    assert_equal({format: 'auto'}, configuration.default_options)
+    %i[host absolute image_options presets].to_h do |name|
+      [name, configuration.public_send(name)]
+    end
   end
 end

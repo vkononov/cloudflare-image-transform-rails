@@ -7,8 +7,8 @@ Gem::Specification.new do |spec|
   spec.email = ['vadim@konoson.com']
 
   spec.summary = 'Cloudflare Image Transformations for Rails with a view helper and responsive srcset'
-  spec.description = 'Cloudflare Image Transformations for Ruby on Rails. An image tag helper that builds ' \
-                     'validated, responsive URLs, with sensible defaults for development and test.'
+  spec.description = 'Cloudflare Image Transformations for Rails. An image tag helper that serves resized, ' \
+                     'responsive images in the best format, with sensible defaults for development and test.'
   spec.homepage = 'https://github.com/vkononov/cloudflare-image-transform-rails'
   spec.license = 'MIT'
   spec.required_ruby_version = '>= 2.6.0'
@@ -29,6 +29,6 @@ Gem::Specification.new do |spec|
   end
   spec.require_paths = ['lib']
 
-  spec.add_dependency 'cloudflare-image-transform', '~> 0.4.0'
+  spec.add_dependency 'cloudflare-image-transform', '~> 0.5.0'
   spec.add_dependency 'railties', '>= 5.0'
 end

@@ -27,8 +27,8 @@ class HelpersSrcTest < ActionView::TestCase
                  attribute(cloudflare_image_tag('/a.jpg', preset: :card), 'src')
   end
 
-  def test_src_keeps_a_width_from_the_call_the_preset_or_the_default_options
-    Cloudflare::Image::Transform.configuration.default_options = {width: 900}
+  def test_src_keeps_a_width_from_the_call_the_preset_or_the_image_options
+    Cloudflare::Image::Transform.configuration.image_options = {width: 900}
 
     {{preset: :card, width: 300} => 300, {preset: :fixed} => 500, {widths: [320]} => 900}.each do |options, expected|
       html = cloudflare_image_tag('/a.jpg', **options)

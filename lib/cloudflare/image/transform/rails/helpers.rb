@@ -7,25 +7,20 @@ module Cloudflare
           IMAGE_DEFAULTS = {loading: :image_loading, decoding: :image_decoding}.freeze
           SIZE = /\A(\d+)(?:x(\d+))?\z/.freeze
 
-          # Builds an <img> tag. Transformation options such as `fit` and `quality` go to Cloudflare, and the
-          # rest become HTML attributes. An asset name such as 'logo.png' is resolved as `image_tag` does.
-          # With `widths`, from the call or the preset, the tag also gets a `srcset`, and `sizes` comes from
-          # the preset unless the call gives its own, with `auto` in front when the image is lazy. An SVG is
-          # rendered without transformations, since a vector has no pixels to resize, but its source is still
-          # validated. With `rejected_sources` set to `:original`, a source that is not in `allowed_origins`
-          # is rendered without transformations. As with `image_tag`, `size: '400x300'` stands for `width` and
-          # `height`, and `size: '400'` for a square. It also applies the `loading` and `decoding` defaults
-          # from `config.action_view.image_loading` and `image_decoding`. With `absolute: true`, or
-          # `config.absolute`, the URLs include a host, which is `host` from the configuration or else the
-          # one `image_url` would use.
+          # Builds an <img> tag. Transformation options such as `fit` and `quality` go to Cloudflare, and the rest
+          # become HTML attributes. An asset name such as 'logo.png' is resolved as `image_tag` does. With `widths`,
+          # from the call or the preset, the tag also gets a `srcset`, and `sizes` comes from the preset unless the
+          # call gives its own, with `auto` in front when the image is lazy. An SVG is rendered without
+          # transformations, since a vector has no pixels to resize. Its source must be a valid HTTPS URL or path,
+          # but its host is not checked against Cloudflare Sources. As with `image_tag`, `size: '400x300'` stands for
+          # `width` and `height`, and `size: '400'` for a square. It also applies the `loading` and `decoding`
+          # defaults from `config.action_view.image_loading` and `image_decoding`. With `absolute: true`, or
+          # `config.absolute`, the URLs include a host, which is `host` from the configuration or else the one
+          # `image_url` would use.
           def cloudflare_image_tag(source, widths: nil, preset: nil, absolute: nil, **options)
             options = with_image_defaults(expand_size(options))
             source = image_path(source) if asset_name?(source)
             build_image_tag(source, widths, preset, options, absolute_placement(absolute))
-          rescue Transform::OriginNotAllowedError
-            raise unless Transform.configuration.rejected_sources == :original
-
-            tag(:img, html_attributes(options).merge(src: Transform::Source.new(source).url))
           end
 
           private
@@ -88,7 +83,7 @@ module Cloudflare
             widths ||= definition[:widths]
             return transformation unless widths
 
-            inherited = Transform.configuration.default_options.merge(definition)
+            inherited = Transform.configuration.image_options.merge(definition)
             return transformation if transformation.fetch(:width) { inherited[:width] }
 
             sorted = Transform::Options.widths(widths)
@@ -115,7 +110,7 @@ module Cloudflare
 
           def untransformed_url(source, place)
             configuration = Transform.configuration.dup
-            configuration.default_options = {}
+            configuration.image_options = {}
             Transform::Transformer.new(configuration).url(source, **place)
           end
 
