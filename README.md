@@ -76,7 +76,7 @@ With transformations enabled, which is the default outside development and test,
 
 Images are converted to the best format the browser supports, unless you set a `format`.
 
-The source is a root-relative path, an HTTPS URL or an asset name such as `'logo.png'`, which is resolved the way `image_tag` resolves it. Any string without a leading `/` or a scheme is treated as an asset name. When `asset_host` is configured, an asset name resolves to an absolute URL, which must be HTTPS and on a host that [Sources](https://developers.cloudflare.com/images/optimization/transformations/sources/) allows in Cloudflare. A source that is not valid makes the helper raise `InvalidSourceError`. Arguments go to one of two places:
+The source is a root-relative path, an HTTPS URL or an asset name such as `'logo.png'`, which is resolved the way `image_tag` resolves it. Any string without a leading `/` or a scheme is treated as an asset name. When `asset_host` is configured, an asset name resolves to an absolute URL on a host that [Sources](https://developers.cloudflare.com/images/optimization/transformations/sources/) must allow in Cloudflare. Where transformations are on, an `asset_host` without a scheme is read over HTTPS, and one that starts with `http://` is rejected. Where they are off, the asset keeps the URL that Rails gives it, such as `http://localhost:3000/images/logo.png`. A source that is not valid makes the helper raise `InvalidSourceError`. Arguments go to one of two places:
 
 | Argument | Goes to |
 |----------|---------|

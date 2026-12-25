@@ -6,6 +6,7 @@ module Cloudflare
           OPTIONS = Transform::Options::OPTIONS.keys.freeze
           IMAGE_DEFAULTS = {loading: :image_loading, decoding: :image_decoding}.freeze
           SIZE = /\A(\d+)(?:x(\d+))?\z/.freeze
+          ORIGIN = %r{\A(?:https?:)?//[^/]+}i.freeze
 
           # Builds an <img> tag. Transformation options such as `fit` and `quality` go to Cloudflare, and the rest
           # become HTML attributes. An asset name such as 'logo.png' is resolved as `image_tag` does. With `widths`,
@@ -19,8 +20,9 @@ module Cloudflare
           # `image_url` would use.
           def cloudflare_image_tag(source, widths: nil, preset: nil, absolute: nil, **options)
             options = with_image_defaults(expand_size(options))
-            source = image_path(source) if asset_name?(source)
-            build_image_tag(source, widths, preset, options, absolute_placement(absolute))
+            origin, source = resolve_asset(source) if asset_name?(source)
+            attributes = image_attributes(source, widths, preset, options, absolute_placement(absolute))
+            tag(:img, attributes.merge(src: "#{origin}#{attributes[:src]}"))
           end
 
           private
@@ -37,10 +39,23 @@ module Cloudflare
             match ? options.merge(width: match[1], height: match[2] || match[1]) : options
           end
 
-          def build_image_tag(source, widths, preset, options, place)
-            return plain_image_tag(source, preset, options, place) if vector?(source)
+          # Returns the origin to put in front of the finished `src`, and the source to build it from. Cloudflare only
+          # takes HTTPS sources. Where transformations are off, the asset keeps the origin Rails gives it, such as
+          # 'http://localhost:3000', and only the path is checked.
+          def resolve_asset(name)
+            if Transform.configuration.enabled
+              return [nil, image_path(name, protocol: 'https').sub(%r{\A//}, 'https://')]
+            end
 
-            transformed_image_tag(source, widths, preset, options, place)
+            url = image_path(name)
+            origin = url[ORIGIN].to_s
+            [origin, url.delete_prefix(origin)]
+          end
+
+          def image_attributes(source, widths, preset, options, place)
+            return plain_attributes(source, preset, options, place) if vector?(source)
+
+            transformed_attributes(source, widths, preset, options, place)
           end
 
           def absolute_placement(absolute)
@@ -56,7 +71,7 @@ module Cloudflare
           end
 
           def asset_url_host
-            URI.parse(image_url('/')).host ||
+            URI.parse(image_path('/', protocol: 'https')).host || URI.parse(image_url('/')).host ||
               raise(Transform::InvalidOptionError,
                     'absolute needs a host. Set host in the configuration or asset_host in Rails')
           end
@@ -68,13 +83,13 @@ module Cloudflare
             end
           end
 
-          def transformed_image_tag(source, widths, preset, options, place)
+          def transformed_attributes(source, widths, preset, options, place)
             transformation = options.slice(*OPTIONS).merge(place)
             attributes = {width: options[:width], height: options[:height]}.compact.merge(options.except(*OPTIONS))
             attributes[:src] = Transform.url(source, preset: preset, **source_options(transformation, preset, widths))
             add_srcset(attributes, source, widths, preset, transformation)
 
-            tag(:img, attributes)
+            attributes
           end
 
           # The `src` is for browsers that ignore `srcset`. Without a width of its own, it gets the middle one.
@@ -102,10 +117,10 @@ module Cloudflare
             source.is_a?(String) && source.split(/[?#]/, 2).first.to_s.match?(/\.svg\z/i)
           end
 
-          def plain_image_tag(source, preset, options, place)
+          def plain_attributes(source, preset, options, place)
             Transform.preset(preset) if preset
             Transform::Options.normalize(options.slice(*OPTIONS))
-            tag(:img, html_attributes(options).merge(src: untransformed_url(source, place)))
+            html_attributes(options).merge(src: untransformed_url(source, place))
           end
 
           def untransformed_url(source, place)
