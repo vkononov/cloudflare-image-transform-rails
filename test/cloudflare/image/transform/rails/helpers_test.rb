@@ -105,6 +105,12 @@ class HelpersTest < ActionView::TestCase
     end
   end
 
+  def test_rejects_a_source_that_is_not_readable_text
+    ["/uploads/\xFF.jpg", "\xFF.jpg", '/uploads/photo.jpg'.encode('UTF-16LE'), nil].each do |source|
+      assert_raises(Cloudflare::Image::Transform::InvalidSourceError) { cloudflare_image_tag(source, alt: '') }
+    end
+  end
+
   def test_builds_the_tag_without_a_rails_logger
     ::Rails.logger = nil
 

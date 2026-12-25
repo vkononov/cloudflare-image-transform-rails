@@ -99,12 +99,17 @@ module Cloudflare
             options.except(*(OPTIONS - %i[width height]), :sizes)
           end
 
+          # Any other source goes to the base gem as it is, which rejects it with `InvalidSourceError`.
+          def readable?(source)
+            source.is_a?(String) && source.encoding.ascii_compatible? && source.valid_encoding?
+          end
+
           def asset_name?(source)
-            source.is_a?(String) && !source.start_with?('/') && !source.match?(%r{\A[a-z][a-z0-9+.-]*://}i)
+            readable?(source) && !source.start_with?('/') && !source.match?(%r{\A[a-z][a-z0-9+.-]*://}i)
           end
 
           def vector?(source)
-            source.is_a?(String) && source.split(/[?#]/, 2).first.to_s.match?(/\.svg\z/i)
+            readable?(source) && source.split(/[?#]/, 2).first.to_s.match?(/\.svg\z/i)
           end
 
           def plain_image_tag(source, preset, options, place)
