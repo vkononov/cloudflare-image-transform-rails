@@ -98,7 +98,7 @@ URLs are root-relative by default. With `absolute: true`, or `config.absolute = 
 <%= cloudflare_image_tag 'logo.png', absolute: true, alt: 'Logo' %>
 ```
 
-Set `host` if you render absolute URLs outside a request with `ApplicationController.render`, such as in a background job or a Turbo Stream broadcast. There Rails takes the host from your routes' `default_url_options` and falls back to the placeholder host `example.org` when none is set, so the images would point to it and no error is raised.
+Set `host` if you render absolute URLs outside a request with `ApplicationController.render`, such as in a background job or a Turbo Stream broadcast. There Rails 7.1 and later take the host from your routes' `default_url_options` and fall back to the placeholder host `example.org` when none is set. Rails 7.0 and earlier always use `example.org` unless you pass `http_host`. Either way the images would point to the placeholder and no error is raised.
 
 ### Image Sources
 
