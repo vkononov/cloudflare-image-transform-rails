@@ -7,7 +7,9 @@ class RailtieTest < Minitest::Test
   BOOT = <<~RUBY.freeze
     require 'logger'
     require 'rails'
+    require 'action_controller'
     require 'action_view'
+    require 'minitest'
     require 'cloudflare/image/transform/rails'
 
     class TestApp < Rails::Application
@@ -25,6 +27,22 @@ class RailtieTest < Minitest::Test
 
     puts Cloudflare::Image::Transform.url('/photo.jpg', width: 400)
     puts ActionView::Base.method_defined?(:cloudflare_image_tag)
+
+    require 'action_view/test_case'
+
+    module PhotoHelper
+      def photo
+        cloudflare_image_tag('/photo.jpg', width: 400)
+      end
+    end
+
+    class PhotoHelperTest < ActionView::TestCase
+      def test_photo
+        puts photo
+      end
+    end
+
+    PhotoHelperTest.new('test_photo').run
   RUBY
 
   def test_images_keep_their_original_path_in_development_and_test
@@ -37,7 +55,11 @@ class RailtieTest < Minitest::Test
   end
 
   def test_views_can_use_the_image_tag_helper
-    assert_equal 'true', boot('production').last
+    assert_equal 'true', boot('production')[1]
+  end
+
+  def test_tests_of_an_apps_own_helpers_can_use_the_image_tag_helper
+    assert_equal '<img width="400" src="/photo.jpg" />', boot('test')[2]
   end
 
   def test_an_initializer_or_an_environment_file_can_override_the_default

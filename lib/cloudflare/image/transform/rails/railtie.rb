@@ -15,8 +15,9 @@ module Cloudflare
           end
 
           initializer 'cloudflare.image.transform.rails.helpers' do
-            ActiveSupport.on_load(:action_view) do
-              include Cloudflare::Image::Transform::Rails::Helpers
+            # `ActionView::TestCase` does not inherit from the views, so an app's helper tests need it too.
+            %i[action_view action_view_test_case].each do |target|
+              ActiveSupport.on_load(target) { include Cloudflare::Image::Transform::Rails::Helpers }
             end
           end
         end
