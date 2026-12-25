@@ -18,8 +18,7 @@ class RailtieTest < Minitest::Test
     end
 
     # Only the initializers under test run, so old Rails versions do not need to build a full app.
-    names = [:load_config_initializers, 'cloudflare.image.transform.rails.enabled',
-             'cloudflare.image.transform.rails.helpers']
+    names = [:load_environment_config, :load_config_initializers, 'cloudflare.image.transform.rails.helpers']
     Rails.application.initializers.tsort_each do |initializer|
       initializer.run(Rails.application) if names.include?(initializer.name)
     end
@@ -41,20 +40,24 @@ class RailtieTest < Minitest::Test
     assert_equal 'true', boot('production').last
   end
 
-  def test_an_initializer_can_override_the_default
-    override = 'Cloudflare::Image::Transform.configure { |config| config.enabled = true }'
+  def test_an_initializer_or_an_environment_file_can_override_the_default
+    turn_on = 'Cloudflare::Image::Transform.configuration.enabled = true'
+    turn_off = 'Cloudflare::Image::Transform.configuration.enabled = false'
 
-    assert_equal '/cdn-cgi/image/format=auto,width=400/photo.jpg', boot('development', override).first
+    ['initializers/image_transform.rb', 'environments/development.rb'].each do |file|
+      assert_equal '/cdn-cgi/image/format=auto,width=400/photo.jpg', boot('development', file => turn_on).first, file
+    end
+    assert_equal '/photo.jpg', boot('production', 'environments/production.rb' => turn_off).first
   end
 
   private
 
   # Rails can only load an application once per process, so each environment runs in its own.
-  def boot(environment, initializer = nil)
+  def boot(environment, files = {})
     Dir.mktmpdir do |root|
-      if initializer
-        FileUtils.mkdir_p(File.join(root, 'config', 'initializers'))
-        File.write(File.join(root, 'config', 'initializers', 'image_transform.rb'), initializer)
+      files.each do |path, content|
+        FileUtils.mkdir_p(File.dirname(File.join(root, 'config', path)))
+        File.write(File.join(root, 'config', path), content)
       end
 
       lib = File.expand_path('../../../../../lib', __dir__)

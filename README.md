@@ -154,7 +154,7 @@ The settings, presets and errors are those of [cloudflare-image-transform](https
 
 | Setting | Default | Purpose |
 |---------|---------|---------|
-| `enabled` | `false` in development and test, `true` elsewhere | The `/cdn-cgi/image` path only exists on Cloudflare, so local environments keep the original image paths. Set `config.enabled = true` in your initializer to override it, for example on a staging server that runs with `RAILS_ENV=development` or `test` behind Cloudflare |
+| `enabled` | `false` in development and test, `true` elsewhere | The `/cdn-cgi/image` path only exists on Cloudflare, so local environments keep the original image paths. Set `config.enabled = true` in your initializer or in `config/environments/*.rb` to override it, for example on a staging server that runs with `RAILS_ENV=development` or `test` behind Cloudflare |
 
 ## Testing
 
