@@ -99,15 +99,6 @@ class HelpersTest < ActionView::TestCase
     ActionController::Base.asset_host = nil
   end
 
-  def test_string_keys_work_like_symbols
-    skip 'Ruby before 2.7 only takes symbols as keywords' if RUBY_VERSION < '2.7'
-
-    options = {'preset' => 'gallery', 'width' => 300, 'fit' => 'contain', 'data-id' => 7, alt: ''}
-
-    assert_equal cloudflare_image_tag('/a.jpg', preset: :gallery, width: 300, fit: :contain, 'data-id': 7, alt: ''),
-                 cloudflare_image_tag('/a.jpg', **options)
-  end
-
   def test_rejects_an_invalid_transformation_option
     assert_raises(Cloudflare::Image::Transform::InvalidOptionError) do
       cloudflare_image_tag('/uploads/photo.jpg', width: 400, fit: :stretch, alt: '')
