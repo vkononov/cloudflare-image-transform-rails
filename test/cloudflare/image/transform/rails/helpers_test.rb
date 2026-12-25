@@ -30,15 +30,6 @@ class HelpersTest < ActionView::TestCase
     assert_nil attribute(html, 'fit')
   end
 
-  def test_string_keys_work_like_symbols
-    skip 'Ruby before 2.7 only takes symbols as keywords' if RUBY_VERSION < '2.7'
-
-    options = {'preset' => 'gallery', 'width' => 300, 'fit' => 'contain', 'data-id' => 7, alt: ''}
-
-    assert_equal cloudflare_image_tag('/a.jpg', preset: :gallery, width: 300, fit: :contain, 'data-id': 7, alt: ''),
-                 cloudflare_image_tag('/a.jpg', **options)
-  end
-
   def test_builds_a_srcset_from_widths
     html = cloudflare_image_tag('/uploads/photo.jpg', widths: [320, 640], width: 640, sizes: '100vw', alt: '')
 
@@ -106,6 +97,15 @@ class HelpersTest < ActionView::TestCase
     assert_equal '/cdn-cgi/image/format=auto,width=64/https://cdn.example.net/images/logo.png', attribute(html, 'src')
   ensure
     ActionController::Base.asset_host = nil
+  end
+
+  def test_string_keys_work_like_symbols
+    skip 'Ruby before 2.7 only takes symbols as keywords' if RUBY_VERSION < '2.7'
+
+    options = {'preset' => 'gallery', 'width' => 300, 'fit' => 'contain', 'data-id' => 7, alt: ''}
+
+    assert_equal cloudflare_image_tag('/a.jpg', preset: :gallery, width: 300, fit: :contain, 'data-id': 7, alt: ''),
+                 cloudflare_image_tag('/a.jpg', **options)
   end
 
   def test_rejects_an_invalid_transformation_option
