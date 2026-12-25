@@ -7,8 +7,9 @@ module Cloudflare
       module Rails
         class Railtie < ::Rails::Railtie
           # Cloudflare transforms images only on a Cloudflare zone, so local and test
-          # environments keep the original paths. An initializer can still set `enabled`.
-          initializer 'cloudflare.image.transform.rails.enabled', before: :load_config_initializers do
+          # environments keep the original paths. This runs before the app's own configuration files, so
+          # any of them can set `enabled`.
+          config.before_configuration do
             local = ::Rails.env.development? || ::Rails.env.test?
             Cloudflare::Image::Transform.configuration.enabled = !local
           end
