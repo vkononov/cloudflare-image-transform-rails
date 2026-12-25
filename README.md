@@ -1,7 +1,7 @@
 # Cloudflare Image Transform Rails
 
 [![Gem Version](https://img.shields.io/gem/v/cloudflare-image-transform-rails.svg?label=Gem&logo=rubygems&logoColor=white)](https://rubygems.org/gems/cloudflare-image-transform-rails)
-[![Ruby](https://img.shields.io/badge/Ruby-2.6%20to%204.0-CC342D?logo=ruby&logoColor=white)](https://github.com/vkononov/cloudflare-image-transform-rails/blob/main/.github/workflows/test.yml)
+[![Ruby](https://img.shields.io/badge/Ruby-2.6%20to%204.1-CC342D?logo=ruby&logoColor=white)](https://github.com/vkononov/cloudflare-image-transform-rails/blob/main/.github/workflows/test.yml)
 [![Rails](https://img.shields.io/badge/Rails-5.0%20to%208.1-D30001?logo=rubyonrails&logoColor=white)](https://github.com/vkononov/cloudflare-image-transform-rails/blob/main/Appraisals)
 [![Test Matrix](https://img.shields.io/github/actions/workflow/status/vkononov/cloudflare-image-transform-rails/test.yml?branch=main&label=Test%20Matrix&logo=github)](https://github.com/vkononov/cloudflare-image-transform-rails/actions/workflows/test.yml)
 [![Lint](https://img.shields.io/github/actions/workflow/status/vkononov/cloudflare-image-transform-rails/lint.yml?branch=main&label=Lint&logo=github)](https://github.com/vkononov/cloudflare-image-transform-rails/actions/workflows/lint.yml)
