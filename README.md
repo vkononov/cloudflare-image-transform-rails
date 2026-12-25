@@ -28,6 +28,7 @@ Supports **Rails 5.0 → latest** and **Ruby 2.6 → latest**, with the full Rai
 - [Getting Started](#getting-started)
   - [Installation](#installation)
   - [Usage](#usage)
+  - [Image Sources](#image-sources)
 - [Responsive Images](#responsive-images)
 - [Configuration](#configuration)
 - [Testing](#testing)
@@ -82,7 +83,7 @@ The source is a root-relative path, an HTTPS URL or an asset name such as `'logo
 |----------|---------|
 | `width`, `height`, `fit`, `format`, `quality` and the other [Cloudflare options](https://developers.cloudflare.com/images/optimization/features/) | The transformation URL. `width` and `height` are also set on the tag, so the page does not jump while the image loads |
 | `size:` | `'400x300'` stands for `width: 400, height: 300`, and `'400'` for a square, as with `image_tag`. Passing it with `width` or `height` raises `ArgumentError` |
-| `preset:` | A named set of options, and optionally `widths` and `sizes`. See [Configuration](#configuration) |
+| `preset:` | A named set of options, and optionally `widths` and `sizes`. See [Configuration](#configuration). Its `width` and `height` only go to the URL. To also set them on the tag, pass them in the call, for example with `size:` |
 | `widths:` | A list of widths for `srcset`. See [Responsive Images](#responsive-images) |
 | `absolute:` | `true` makes the URLs absolute, for emails, feeds and anything shown outside your site |
 | Anything else, such as `alt`, `class`, `loading` and `sizes` | HTML attributes on the tag |
@@ -96,6 +97,25 @@ URLs are root-relative by default. With `absolute: true`, or `config.absolute = 
 ```erb
 <%= cloudflare_image_tag 'logo.png', absolute: true, alt: 'Logo' %>
 ```
+
+Set `host` if you render absolute URLs outside a request with `ApplicationController.render`, such as in a background job or a Turbo Stream broadcast. Rails uses the placeholder host `example.org` there, so the images would point to it and no error is raised.
+
+### Image Sources
+
+* **Active Storage**: Pass the URL of the attachment, not the attachment itself. In a view, `url_for` returns a path that works in every environment:
+
+  ```erb
+  <%= cloudflare_image_tag url_for(user.avatar), width: 96, alt: user.name %>
+  ```
+
+* **Apps under a sub-path**: A path that starts with `/` is used as it is, without `config.relative_url_root`. Wrap it in `image_path` to add the prefix:
+
+  ```erb
+  <%= cloudflare_image_tag image_path('/uploads/photo.jpg'), width: 400, alt: 'Photo' %>
+  ```
+
+* **Missing or invalid sources**: `nil`, an `http://` URL and a URL with a port raise `InvalidSourceError`, which fails the whole page. Check values that can be blank or that users enter before you render them.
+* **Remote images**: The gem accepts any HTTPS host. [Sources](https://developers.cloudflare.com/images/optimization/transformations/sources/) in Cloudflare is the only control over which hosts Cloudflare fetches images from, so keep it limited to hosts you trust.
 
 ## Responsive Images
 
@@ -171,6 +191,14 @@ test 'articles show transformed images' do
 
     assert_select "img[src^='/cdn-cgi/image/']"
   end
+end
+```
+
+Test emails this way too. A mailer that has no host for its absolute URLs raises an error only where transformations are on, so without the wrapper its tests pass and the email fails in production:
+
+```ruby
+test 'welcome email can be sent' do
+  with_transformations { UserMailer.welcome(users(:one)).deliver_now }
 end
 ```
 
