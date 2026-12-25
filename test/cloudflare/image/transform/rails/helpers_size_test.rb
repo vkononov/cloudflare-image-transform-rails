@@ -57,6 +57,13 @@ class HelpersSizeTest < ActionView::TestCase
     assert_nil attribute(html, 'width')
   end
 
+  def test_an_automatic_width_is_for_cloudflare_only
+    html = cloudflare_image_tag('/uploads/photo.jpg', width: :auto, alt: '')
+
+    assert_equal '/cdn-cgi/image/format=auto,width=auto/uploads/photo.jpg', attribute(html, 'src')
+    assert_nil attribute(html, 'width')
+  end
+
   def test_size_cannot_be_combined_with_width_or_height
     [{width: 100}, {height: 100}].each do |dimension|
       error = assert_raises(ArgumentError) { cloudflare_image_tag('/a.jpg', size: '400x300', **dimension) }
