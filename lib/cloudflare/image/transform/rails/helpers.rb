@@ -1,3 +1,5 @@
+require_relative 'asset_urls'
+
 module Cloudflare
   module Image
     module Transform
@@ -6,7 +8,6 @@ module Cloudflare
           OPTIONS = Transform::Options::OPTIONS.keys.freeze
           IMAGE_DEFAULTS = {loading: :image_loading, decoding: :image_decoding}.freeze
           SIZE = /\A(\d+)(?:x(\d+))?\z/.freeze
-          ORIGIN = %r{\A(?:https?:)?//[^/]+}i.freeze
 
           # Builds an <img> tag. Transformation options such as `fit` and `quality` go to Cloudflare, and the rest
           # become HTML attributes. An asset name such as 'logo.png' is resolved as `image_tag` does. With `widths`,
@@ -20,7 +21,7 @@ module Cloudflare
           # `image_url` would use.
           def cloudflare_image_tag(source, widths: nil, preset: nil, absolute: nil, **options)
             options = with_image_defaults(expand_size(options))
-            origin, source = resolve_asset(source) if asset_name?(source)
+            origin, source = AssetUrls.new(self).resolve(source) if asset_name?(source)
             attributes = image_attributes(source, widths, preset, options, absolute_placement(absolute))
             tag(:img, attributes.merge(src: "#{origin}#{attributes[:src]}"))
           end
@@ -39,19 +40,6 @@ module Cloudflare
             match ? options.merge(width: match[1], height: match[2] || match[1]) : options
           end
 
-          # Returns the origin to put in front of the finished `src`, and the source to build it from. Cloudflare only
-          # takes HTTPS sources. Where transformations are off, the asset keeps the origin Rails gives it, such as
-          # 'http://localhost:3000', and only the path is checked.
-          def resolve_asset(name)
-            if Transform.configuration.enabled
-              return [nil, image_path(name, protocol: 'https').sub(%r{\A//}, 'https://')]
-            end
-
-            url = image_path(name)
-            origin = url[ORIGIN].to_s
-            [origin, url.delete_prefix(origin)]
-          end
-
           def image_attributes(source, widths, preset, options, place)
             return plain_attributes(source, preset, options, place) if vector?(source)
 
@@ -67,13 +55,7 @@ module Cloudflare
             return {} unless absolute || Transform.configuration.absolute
             return {absolute: true} if Transform.configuration.host || !Transform.configuration.enabled
 
-            {host: asset_url_host}
-          end
-
-          def asset_url_host
-            URI.parse(image_path('/', protocol: 'https')).host || URI.parse(image_url('/')).host ||
-              raise(Transform::InvalidOptionError,
-                    'absolute needs a host. Set host in the configuration or asset_host in Rails')
+            {host: AssetUrls.new(self).host}
           end
 
           def with_image_defaults(options)
