@@ -89,6 +89,13 @@ class HelpersTest < ActionView::TestCase
     assert_includes @log.string, 'add `sizes`'
   end
 
+  def test_the_warning_does_not_log_the_signature_of_a_signed_url
+    cloudflare_image_tag('https://bucket.example.com/photo.jpg?X-Signature=secret', widths: [320, 640], alt: '')
+
+    assert_includes @log.string, 'https://bucket.example.com/photo.jpg'
+    refute_includes @log.string, 'secret'
+  end
+
   def test_resolves_an_asset_name_through_the_asset_helpers
     ActionController::Base.asset_host = 'https://cdn.example.net'
 

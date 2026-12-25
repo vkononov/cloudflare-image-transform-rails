@@ -136,7 +136,8 @@ module Cloudflare
           end
 
           def warn_about_missing_sizes(source)
-            ::Rails.logger&.warn("cloudflare_image_tag: add `sizes` when you pass `widths` (#{source}). Without it " \
+            image = source.split('?', 2).first
+            ::Rails.logger&.warn("cloudflare_image_tag: add `sizes` when you pass `widths` (#{image}). Without it " \
                                  'the browser assumes the image fills the screen and may load a larger file.')
           end
         end
