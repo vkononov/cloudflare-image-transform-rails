@@ -98,23 +98,23 @@ URLs are root-relative by default. With `absolute: true`, or `config.absolute = 
 <%= cloudflare_image_tag 'logo.png', absolute: true, alt: 'Logo' %>
 ```
 
-Set `host` if you render absolute URLs outside a request with `ApplicationController.render`, such as in a background job or a Turbo Stream broadcast. Unless `asset_host` is set, Rails uses the placeholder host `example.org` there, so the images would point to it and no error is raised.
+Set `host` if you render absolute URLs outside a request with `ApplicationController.render`, such as in a background job or a Turbo Stream broadcast. There Rails takes the host from your routes' `default_url_options` and falls back to the placeholder host `example.org` when none is set, so the images would point to it and no error is raised.
 
 ### Image Sources
 
-* **Active Storage**: Pass the URL of the attachment, not the attachment itself. `rails_blob_path` returns a path in views and mailers alike, while `url_for` returns a full URL in a mailer, which raises `InvalidSourceError`:
+* **Active Storage**: Pass the URL of the attachment, not the attachment itself. `rails_blob_path` returns a path in views and mailers alike, while `url_for` returns a full URL in a mailer. That URL is treated as a remote HTTPS source, so its host must be allowed in Cloudflare Sources, and it raises `InvalidSourceError` when it is `http://` or has a port, as in development and test:
 
   ```erb
   <%= cloudflare_image_tag rails_blob_path(user.avatar), width: 96, alt: user.name %>
   ```
 
-* **Apps under a sub-path**: A path that starts with `/` is used as it is, without `config.relative_url_root`. Wrap it in `image_path` to add the prefix:
+* **Apps under a sub-path**: A path that starts with `/` is used as it is, without `config.relative_url_root`. Wrap it in `image_path` to add the prefix, which assumes `asset_host` is unset or is your Cloudflare zone, because `image_path` adds `asset_host` too:
 
   ```erb
   <%= cloudflare_image_tag image_path('/uploads/photo.jpg'), width: 400, alt: 'Photo' %>
   ```
 
-* **Missing or invalid sources**: `nil`, an `http://` URL and a URL with a port raise `InvalidSourceError`, which fails the whole page. A bare name such as `'photo.png'` is an asset name, so a missing asset raises the asset pipeline's own error. Check values that can be blank or that users enter before you render them.
+* **Missing or invalid sources**: `nil`, an `http://` URL and a URL with a port raise `InvalidSourceError`, which fails the whole page. A bare name such as `'photo.png'` is an asset name, so a missing asset may raise the asset pipeline's own error, depending on your setup. Check values that can be blank or that users enter before you render them.
 * **Remote images**: The gem accepts any HTTPS host. [Sources](https://developers.cloudflare.com/images/optimization/transformations/sources/) in Cloudflare is the only control over which hosts Cloudflare fetches images from, so keep it limited to hosts you trust.
 
 ## Responsive Images
@@ -201,6 +201,8 @@ test 'welcome email can be sent' do
   with_transformations { UserMailer.welcome(users(:one)).deliver_now }
 end
 ```
+
+The test environment needs `config.asset_host` in `action_mailer`, or `host` here, for this test to pass.
 
 `with_transformations` changes a global setting for the length of the block, so use it with Rails' default process-based parallel tests, not with threads.
 
