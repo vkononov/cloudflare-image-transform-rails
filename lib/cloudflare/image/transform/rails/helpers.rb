@@ -18,6 +18,11 @@ module Cloudflare
           # `config.absolute`, the URLs include a host, which is `host` from the configuration or else the one
           # `image_url` would use.
           def cloudflare_image_tag(source, widths: nil, preset: nil, absolute: nil, **options)
+            if options.keys.any?(String)
+              named = {widths: widths, preset: preset, absolute: absolute}.compact
+              return cloudflare_image_tag(source, **named, **options.symbolize_keys)
+            end
+
             options = with_image_defaults(expand_size(options))
             source = image_path(source) if asset_name?(source)
             build_image_tag(source, widths, preset, options, absolute_placement(absolute))
