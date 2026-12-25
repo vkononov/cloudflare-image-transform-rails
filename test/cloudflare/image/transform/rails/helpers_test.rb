@@ -30,6 +30,13 @@ class HelpersTest < ActionView::TestCase
     assert_nil attribute(html, 'fit')
   end
 
+  def test_an_automatic_width_is_for_cloudflare_only
+    html = cloudflare_image_tag('/uploads/photo.jpg', width: :auto, alt: '')
+
+    assert_equal '/cdn-cgi/image/format=auto,width=auto/uploads/photo.jpg', attribute(html, 'src')
+    assert_nil attribute(html, 'width')
+  end
+
   def test_builds_a_srcset_from_widths
     html = cloudflare_image_tag('/uploads/photo.jpg', widths: [320, 640], width: 640, sizes: '100vw', alt: '')
 

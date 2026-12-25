@@ -70,7 +70,7 @@ module Cloudflare
 
           def transformed_image_tag(source, widths, preset, options, place)
             transformation = options.slice(*OPTIONS).merge(place)
-            attributes = {width: options[:width], height: options[:height]}.compact.merge(options.except(*OPTIONS))
+            attributes = dimensions(options).merge(options.except(*OPTIONS))
             attributes[:src] = Transform.url(source, preset: preset, **source_options(transformation, preset, widths))
             add_srcset(attributes, source, widths, preset, transformation)
 
@@ -91,7 +91,12 @@ module Cloudflare
           end
 
           def html_attributes(options)
-            options.except(*(OPTIONS - %i[width height]), :sizes)
+            dimensions(options).merge(options.except(*OPTIONS, :sizes))
+          end
+
+          # `width: :auto` tells Cloudflare to pick a width, which is not a value the browser can use.
+          def dimensions(options)
+            options.slice(:width, :height).reject { |_, value| value.nil? || value.to_s == 'auto' }
           end
 
           def asset_name?(source)
@@ -122,7 +127,7 @@ module Cloudflare
             sizes = attributes.delete(:sizes) || definition[:sizes]
             warn_about_missing_sizes(source) unless sizes
             srcset = Transform.srcset(source, widths: widths, preset: preset, **transformation)
-            attributes.update(srcset: srcset, sizes: sizes) if srcset
+            attributes.update(srcset: srcset, sizes: sizes) if srcset.present?
           end
 
           def warn_about_missing_sizes(source)

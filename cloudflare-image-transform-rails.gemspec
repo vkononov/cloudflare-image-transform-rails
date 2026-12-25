@@ -29,6 +29,6 @@ Gem::Specification.new do |spec|
   end
   spec.require_paths = ['lib']
 
-  spec.add_dependency 'cloudflare-image-transform', '~> 0.5.0'
+  spec.add_dependency 'cloudflare-image-transform', '~> 0.6.0'
   spec.add_dependency 'railties', '>= 5.0'
 end
